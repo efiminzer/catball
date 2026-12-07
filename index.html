@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="build" content="20261207194112">
+<meta name="build" content="20261207211614">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -793,14 +793,14 @@ function pensStep(dt){const P=G.pk;if(!P)return;if(P.intro>0){P.intro-=dt;if(inp
  const kx=(has(KR)?1:0)-(has(KL)?1:0)+jx+(GP?GP.ax:0),ky=(has(KD)?1:0)-(has(KU)?1:0)+jy+(GP?GP.ay:0);
  if(K.ph==='aim'){const sk=K.taker.st.sho;if(Math.abs(kx)>.15||Math.abs(ky)>.15){K.u=cl(K.u+kx*.022*dt,-1.3,1.3);K.v=cl(K.v-ky*.022*dt,-.05,1.35)}
   const held=inp.shoot||K.charging&&pkTap!==null;if(held){K.pow=Math.min(1,K.pow+dt/70);K.wob=(K.wob||0)+dt}
-  if((inp.rel||K.release)&&K.pow>0.04||K.pow>=1){const w=(1-sk)*.09+K.pow*.06;K.fu=K.u+Math.sin(K.wob*.21)*w+(R()-.5)*w;K.fv=K.v+Math.cos(K.wob*.17)*w*.8+(R()-.5)*w*.6;
+  const auto=K.t>=300;if(auto&&K.pow<.3)K.pow=.55+R()*.2;if((inp.rel||K.release)&&K.pow>0.04||K.pow>=1||auto){const w=(1-sk)*.09+K.pow*.06;K.wob=K.wob||R()*30;K.fu=K.u+Math.sin(K.wob*.21)*w+(R()-.5)*w;K.fv=K.v+Math.cos(K.wob*.17)*w*.8+(R()-.5)*w*.6;
    if(K.pow>.86&&R()<(K.pow-.86)/.14*.65)K.fv=1.12+R()*.2;
    const kp=K.keeper,read=.3+S.diff*.08,col=K.fu<-.33?-1:K.fu>.33?1:0,dc=R()<read?col:[-1,0,1][Math.floor(R()*3)];K.dive={u:dc*.66,v:K.fv>.55&&R()<.6?.72:.22};
    K.ph='fly';K.t=0;K.release=false;K.charging=false;whistle(1);snd('kick',12)}
   inp.rel=false;inp.pass=false;inp.down=false;return}
  if(K.ph==='dive'){if(Math.abs(kx)>.35||Math.abs(ky)>.35){K.dive={u:Math.sign(kx)*(Math.abs(kx)>.35?.66:0),v:ky<-.35?.72:.22};K.picked=true}
   if(inp.pass||inp.down)K.commit=true;
-  if(K.commit||K.t>=150){const c=K.cpu;K.fu=c.u;K.fv=c.v;K.pow=c.pow;K.ph='fly';K.t=0;whistle(1);snd('kick',12)}
+  if(K.commit||K.t>=300){const c=K.cpu;K.fu=c.u;K.fv=c.v;K.pow=c.pow;K.ph='fly';K.t=0;whistle(1);snd('kick',12)}
   clearInp();return}
  if(K.ph==='fly'){if(K.t>=30){const inG=Math.abs(K.fu)<=1&&K.fv<=1&&K.fv>=0,kp=K.keeper,dcol=K.dive.u<-.33?-1:K.dive.u>.33?1:0,bcol=K.fu<-.33?-1:K.fu>.33?1:0;
    let saved=false;if(inG&&dcol===bcol){const corner=Math.abs(K.fu)>.62&&K.fv>.55,highMiss=K.dive.v<.5&&K.fv>.62||K.dive.v>.5&&K.fv<.3;
@@ -869,9 +869,9 @@ function drawPens(t){const cw=cv.clientWidth,chh=cv.clientHeight;if(!cw)return;c
  const by0=Math.min(chh-22,g.spotY+58);
  if(P.intro>0){c.fillStyle='rgba(0,0,0,.55)';c.fillRect(0,0,cw,chh);const fs=Math.min(cw/9,64);c.font=`400 ${fs}px Bungee,sans-serif`;c.fillStyle='#ffcf3a';c.fillText('PENALTIES!',cx,chh*.4);cap(`It's ${G.score[0]}–${G.score[1]}. Five kicks each, then sudden death.`,chh*.4+fs*.8,15);cap(P.first===0?'You shoot first.':`${TM(S.opp).n} shoot first.`,chh*.4+fs*.8+26,15,'#ffcf3a');return}
  const tch=isTouch();
- if(K.ph==='aim'){cap(`${K.taker.name} to shoot`,by0-2,15,'#ffcf3a');cap(tch?'Press on the net where to shoot, hold for power, let go':'Click the net and hold for power, or aim with arrows + hold F',by0+20,13)}
- if(K.ph==='dive'){const left=Math.max(0,Math.ceil((150-K.t)/60));cap(`${K.taker.name} shoots… dive, ${kp.name}! (${left})`,by0-2,15,'#ffcf3a');cap(tch?'Tap the part of the net to dive to':'Click the net, or arrows + Space, to dive',by0+20,13);
-  c.fillStyle='rgba(255,255,255,.25)';c.fillRect(cx-60,by0+36,120,5);c.fillStyle='#ffcf3a';c.fillRect(cx-60,by0+36,120*Math.max(0,1-K.t/150),5)}
+ if(K.ph==='aim'){const left=Math.max(0,Math.ceil((300-K.t)/60));cap(`${K.taker.name} to shoot (${left})`,by0-2,15,'#ffcf3a');c.fillStyle='rgba(255,255,255,.25)';c.fillRect(cx-60,by0+36,120,5);c.fillStyle='#ffcf3a';c.fillRect(cx-60,by0+36,120*Math.max(0,1-K.t/300),5);cap(tch?'Press on the net where to shoot, hold for power, let go':'Click the net and hold for power, or aim with arrows + hold F',by0+20,13)}
+ if(K.ph==='dive'){const left=Math.max(0,Math.ceil((300-K.t)/60));cap(`${K.taker.name} shoots… dive, ${kp.name}! (${left})`,by0-2,15,'#ffcf3a');cap(tch?'Tap the part of the net to dive to':'Click the net, or arrows + Space, to dive',by0+20,13);
+  c.fillStyle='rgba(255,255,255,.25)';c.fillRect(cx-60,by0+36,120,5);c.fillStyle='#ffcf3a';c.fillRect(cx-60,by0+36,120*Math.max(0,1-K.t/300),5)}
  if(K.ph==='res'){const big={goal:'GOAL!',save:'SAVED!',miss:'MISSED!'}[K.res],good=(K.res==='goal')===(K.who===0),fs=Math.min(cw/7,72);c.font=`400 ${fs}px Bungee,sans-serif`;c.lineWidth=fs/9;c.strokeStyle='#0b1f14';c.strokeText(big,cx,gy+gh*.55);c.fillStyle=good?'#ff5d93':'#fff4dc';c.fillText(big,cx,gy+gh*.55);
   if(pkDecided()){const w=P.s[0]>P.s[1];cap(w?'You win the shootout!':`${TM(S.opp).n} win the shootout`,by0,17,w?'#ffcf3a':'#fff')}}
 }
