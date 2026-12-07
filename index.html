@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<meta name="build" content="20261207184154">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -45,7 +46,8 @@ header.top{margin-bottom:8px!important;display:flex;align-items:center;justify-c
 .big:active{transform:translateY(2px);box-shadow:0 2px 0 #b8325f}
 .big.alt{background:var(--line);color:var(--ink);box-shadow:none}
 button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-.padhint{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:13px;color:var(--muted)}.padhint[hidden]{display:none}body.big .padhint{display:none}#padToast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:50;background:#0b1f14;color:#fff4dc;padding:10px 16px;border-radius:12px;font:800 14px Nunito,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3);transition:opacity .3s;pointer-events:none}#padToast[hidden]{display:none}
+.padhint{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:13px;color:var(--muted)}.padhint[hidden]{display:none}body.big .padhint{display:none}#updBar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;border:0;border-radius:14px;background:#ff5d93;color:#fff;font:800 15px Nunito,sans-serif;padding:12px 18px;box-shadow:0 6px 20px rgba(0,0,0,.3);cursor:pointer;max-width:92vw}#updBar[hidden]{display:none}
+#padToast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:50;background:#0b1f14;color:#fff4dc;padding:10px 16px;border-radius:12px;font:800 14px Nunito,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3);transition:opacity .3s;pointer-events:none}#padToast[hidden]{display:none}
 .hint{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;color:var(--muted);font-size:13px}
 .touch .hint{display:none}
 kbd{font:800 12px Nunito,sans-serif;background:var(--panel);border:2px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 6px;color:var(--ink)}
@@ -190,7 +192,7 @@ textarea{width:100%;min-height:90px;font:600 13px/1.4 ui-monospace,Menlo,monospa
 
 <section id="builder" class="off">
   <h2>Build your own team</h2>
-  <p class="lead" style="margin:0;color:var(--muted)">Pick 1 goalkeeper, 2 defenders and 2 attackers from any club. Tap a position, then tap a cat to put it there. Each cat plays in the position you give it.</p>
+  <p class="lead" style="margin:0;color:var(--muted)">Pick 1 goalkeeper, 2 defenders and 2 attackers from any club. Tap a cat to add it at its own position, or tap a position first to choose exactly where it plays. Each cat plays the position it has in your line-up.</p>
   <div class="bgrid">
     <div>
       <label class="lab" for="tName" style="display:block">Team name</label><input id="tName" value="My Evil Cats" readonly tabindex="-1" style="opacity:.75;cursor:default">
@@ -211,6 +213,7 @@ textarea{width:100%;min-height:90px;font:600 13px/1.4 ui-monospace,Menlo,monospa
 <section id="train" class="scr off"></section>
 <section id="shop" class="scr off"></section>
 <div id="padToast" role="status" hidden></div>
+<button id="updBar" hidden>A new version of Catball is ready. Tap to update</button>
 <section id="saves" class="scr off">
   <h2>Save &amp; load</h2>
   <p class="note">Your progress saves by itself in this browser every time something changes: teams, star cat, training, fish treats, toys, record and settings. <span id="savedAt"></span></p>
@@ -366,7 +369,8 @@ function pollPad(){const gs=navigator.getGamepads?[...navigator.getGamepads()]:[
  else{const t=performance.now(),mv=Math.abs(ay)>.6?Math.sign(ay):Math.abs(ax)>.6?Math.sign(ax):0;if(mv&&t-gpNav>180){gpNav=t;padNav(mv)}if(!mv)gpNav=0;
   if(E(0)){const a=document.activeElement;if(a&&a!==document.body&&a.click)a.click()}if(E(1))padBack();if(E(9)&&!$('#menu').classList.contains('off'))$('#go').click()}
  gpPrev=g.buttons.map((b,i)=>B(i))}
-addEventListener('gamepadconnected',()=>pollPad());addEventListener('gamepaddisconnected',()=>pollPad());
+addEventListener('gamepadconnected',()=>pollPad());
+{const mine=(document.querySelector('meta[name=build]')||{}).content;let nb=null;const chk=()=>{if(nb||location.protocol==='file:')return;fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/<meta name="build" content="([^"]+)"/);if(m&&m[1]!==mine){nb=m[1];$('#updBar').hidden=false}}).catch(()=>{})};$('#updBar').onclick=()=>{save();location.replace(location.pathname+'?v='+nb)};setTimeout(chk,3000);setInterval(()=>{if(state!=='play'&&state!=='goal')chk()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}addEventListener('gamepaddisconnected',()=>pollPad());
 addEventListener('keydown',e=>{if(TG&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();if(!e.repeat)tgPress();return}if(state==='menu')return;const k=e.code;if(state==='ready'){if(k==='Space'||k==='Enter'||k==='KeyJ'){e.preventDefault();if(!e.repeat)meReady()}return}if(state==='goal'&&(k==='Space'||k==='Enter'||k==='Escape')){e.preventDefault();if(!e.repeat)skipCut();return}
  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(k))e.preventDefault();
  if(e.repeat)return;keys.add(k);
@@ -702,20 +706,23 @@ const KITS=['#ff5d93','#d93a3a','#ff8a1f','#f2c230','#15a077','#2f6fe0','#7b3fbf
 let draft=null;
 const SLOTS=[['GK','Goalkeeper'],['DEF','Defender'],['DEF','Defender'],['FWD','Attacker'],['FWD','Attacker']];
 function openBuilder(){const m=S.my,sl=m?(m.slots||[m.gk,...m.ids.filter(x=>x!==m.gk)]).slice(0,5):[];while(sl.length<5)sl.push(null);
- draft={n:'My Evil Cats',kit:m?m.kit:KITS[0],slots:sl.map(x=>x==null||(x===99&&!S.star)?null:x),sel:0};draft.sel=Math.max(0,draft.slots.indexOf(null));
+ draft={n:'My Evil Cats',kit:m?m.kit:KITS[0],slots:sl.map(x=>x==null||(x===99&&!S.star)?null:x),sel:-1,manual:false};
  $('#tName').value='My Evil Cats';$('#menu').classList.add('off');$('#builder').classList.remove('off');$('#bmsg').textContent='';renderBuilder();scrollTo(0,0)}
 function closeBuilder(){$('#builder').classList.add('off');$('#menu').classList.remove('off');renderMenu()}
 function renderBuilder(){
  $('#kits').innerHTML=KITS.map(k=>`<button class="kitb" data-k="${k}" style="background:${k}" aria-label="Kit ${k}" aria-pressed="${draft.kit===k}"></button>`).join('');
- const n=draft.slots.filter(x=>x!=null).length,sr=SLOTS[draft.sel];$('#cnt').textContent=`(${n}/5)`;
- $('#picked').innerHTML=draft.slots.map((id,i)=>{const [rk,rn]=SLOTS[i],on=i===draft.sel;if(id==null)return `<button class="pos${on?' on':''}" data-slot="${i}" aria-pressed="${on}"><span class="role ${rk}">${rk}</span><span class="emp">${on?'Now pick':'Tap to pick'} ${rk==='GK'?'a goalkeeper':rk==='DEF'?'a defender':'an attacker'}</span><span></span></button>`;
+ const n=draft.slots.filter(x=>x!=null).length,sr=draft.manual?SLOTS[draft.sel]:null;$('#cnt').textContent=`(${n}/5)`;
+ $('#picked').innerHTML=draft.slots.map((id,i)=>{const [rk,rn]=SLOTS[i],on=draft.manual&&i===draft.sel;if(id==null)return `<button class="pos${on?' on':''}" data-slot="${i}" aria-pressed="${on}"><span class="role ${rk}">${rk}</span><span class="emp">${on?'Now tap a cat for':'Empty:'} ${rk==='GK'?'a goalkeeper':rk==='DEF'?'a defender':'an attacker'}</span><span></span></button>`;
   const c=catById(id);return `<div class="pos full${on?' on':''}" data-slot="${i}" role="button" tabindex="0" aria-pressed="${on}"><span class="role ${rk}">${rk}</span><span class="nm"><span class="fd" style="background:${c.look.fur};border-color:${c.look.fur2}"></span><span><b>${c.star?'★ ':''}${esc(c.name)}</b> <span class="club">· natural ${c.nat}</span>${spLine(c)}${bars(c)}</span></span><button class="mini" data-rm="${i}" aria-label="Remove ${esc(c.name)}">✕</button></div>`}).join('');
  const sb=$('#sortBy').value,key=c=>sb==='o'?ovr(c):c.s[+sb];
- $('#pool').innerHTML=`<p class="pickfor">Picking: ${sr[1]} (${sr[0]}). Cats marked <span class="fit">natural ${sr[0]} ✓</span> are built for it.</p>`+(S.star?[starEntry(),...POOL]:POOL.slice()).sort((a,b)=>key(b)-key(a)).map(c=>{const at=draft.slots.indexOf(c.id),fit=c.nat===sr[0];return `<button class="card2" data-id="${c.id}" aria-pressed="${at>=0}"><span class="top"><span class="nm"><span class="fd" style="background:${c.look.fur};border-color:${c.look.fur2}"></span><b>${esc(c.name)}</b></span><span class="ovr">${ovr(c)}</span></span><span class="club">${c.star?'Your star cat':esc(TEAMS[c.ti].n)} · natural ${c.nat}${fit?' <span class="fit">✓</span>':''}${at>=0?` · <span class="inpos">in your team: ${SLOTS[at][0]}</span>`:''}</span>${spLine(c)}${bars(c)}</button>`}).join('')}
-$('#pool').onclick=e=>{const b=e.target.closest('.card2');if(!b||b.disabled)return;const id=+b.dataset.id,at=draft.slots.indexOf(id),i=draft.sel;
- if(at===i){draft.slots[i]=null}else{if(at>=0)draft.slots[at]=draft.slots[i];draft.slots[i]=id;const nx=draft.slots.findIndex((x,k)=>x==null&&k>i),any=draft.slots.indexOf(null);draft.sel=nx>=0?nx:any>=0?any:i}
- $('#bmsg').textContent='';renderBuilder()};
-$('#picked').onclick=e=>{const rm=e.target.closest('[data-rm]');if(rm){const i=+rm.dataset.rm;draft.slots[i]=null;draft.sel=i;renderBuilder();return}const sl=e.target.closest('[data-slot]');if(sl){draft.sel=+sl.dataset.slot;renderBuilder();if(innerWidth<760)$('#pool').scrollIntoView({behavior:'smooth',block:'start'})}};
+ $('#pool').innerHTML=(sr?`<p class="pickfor">Putting a cat at: ${sr[1]} (${sr[0]}). Tap any cat to put it there. Cats marked <span class="fit">✓</span> are natural ${sr[0]}s.</p>`:`<p class="pickfor">Tap a cat to add it at its own position (GK, DEF or FWD). To put a cat somewhere else, tap a position on your line-up first.</p>`)+(S.star?[starEntry(),...POOL]:POOL.slice()).sort((a,b)=>key(b)-key(a)).map(c=>{const at=draft.slots.indexOf(c.id),fit=!!sr&&c.nat===sr[0];return `<button class="card2" data-id="${c.id}" aria-pressed="${at>=0}"><span class="top"><span class="nm"><span class="fd" style="background:${c.look.fur};border-color:${c.look.fur2}"></span><b>${esc(c.name)}</b></span><span class="ovr">${ovr(c)}</span></span><span class="club">${c.star?'Your star cat':esc(TEAMS[c.ti].n)} · natural ${c.nat}${fit?' <span class="fit">✓</span>':''}${at>=0?` · <span class="inpos">in your team: ${SLOTS[at][0]}</span>`:''}</span>${spLine(c)}${bars(c)}</button>`}).join('')}
+$('#pool').onclick=e=>{const b=e.target.closest('.card2');if(!b||b.disabled)return;const id=+b.dataset.id,c=catById(id),at=draft.slots.indexOf(id);let msg='';
+ if(draft.manual){const i=draft.sel;if(at===i)draft.slots[i]=null;else{if(at>=0)draft.slots[at]=draft.slots[i];draft.slots[i]=id;msg=`${c.name} plays ${SLOTS[i][1].toLowerCase()}.`}draft.manual=false;draft.sel=-1}
+ else if(at>=0){draft.slots[at]=null;msg=`${c.name} left the team.`}
+ else{let i=draft.slots.findIndex((x,k)=>x==null&&SLOTS[k][0]===c.nat);let off=false;if(i<0){i=draft.slots.indexOf(null);off=true}
+  if(i<0)msg=`Your team is full. Tap a position first to swap ${c.name} in, or tap ✕ to make room.`;else{draft.slots[i]=id;msg=off?`No ${c.nat} spot left, so ${c.name} plays ${SLOTS[i][1].toLowerCase()}. Tap a position first to choose.`:`${c.name} plays ${SLOTS[i][1].toLowerCase()}.`}}
+ renderBuilder();$('#bmsg').textContent=msg};
+$('#picked').onclick=e=>{const rm=e.target.closest('[data-rm]');if(rm){const i=+rm.dataset.rm;draft.slots[i]=null;draft.manual=false;draft.sel=-1;renderBuilder();return}const sl=e.target.closest('[data-slot]');if(sl){const i=+sl.dataset.slot;if(draft.manual&&draft.sel===i){draft.manual=false;draft.sel=-1}else{draft.manual=true;draft.sel=i}renderBuilder();if(!draft.manual)return;if(innerWidth<760)$('#pool').scrollIntoView({behavior:'smooth',block:'start'})}};
 $('#picked').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.slot!=null){e.preventDefault();e.target.click()}};
 $('#kits').onclick=e=>{const b=e.target.closest('.kitb');if(!b)return;draft.kit=b.dataset.k;renderBuilder()};
 $('#sortBy').onchange=renderBuilder;
