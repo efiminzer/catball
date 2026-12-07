@@ -269,8 +269,8 @@ const spLine=c=>`<span class="spn">★ ${esc(c.sp.n)}: ${SPDESC[c.sp.type]}</spa
 const ovr=c=>Math.round(c.s.reduce((a,b)=>a+b,0)/4);
 const lightKit=k=>{const n=parseInt(k.slice(1),16);return((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>170};
 function TM(i){let r;if(i<TEAMS.length){const t=TEAMS[i];r=Object.assign({},t,{squad:POOL.filter(c=>c.ti===i)})}
- else{const m=S.my,ids=m.ids.filter(x=>x!==99||S.star),gk=ids.includes(m.gk)?m.gk:ids[0];r={n:'My Evil Cats',kit:m.kit,trim:lightKit(m.kit)?'#1c1c1c':'#ffffff',fur:'#fff4dc',squad:[catById(gk),...ids.filter(x=>x!==gk).map(catById)],custom:true}}
- if(i===S.team&&S.star&&S.star.inTeam&&!r.squad.some(c=>c.id===99))r.squad=[...r.squad.slice(0,4),starEntry()];return r}
+ else{const m=S.my,ids=m.ids.filter(x=>x!==99||S.star),gk=ids.includes(m.gk)?m.gk:ids[0];const sq0=[gk,...ids.filter(x=>x!==gk)];for(const c of POOL){if(sq0.length>=5)break;if(!sq0.includes(c.id))sq0.push(c.id)}r={n:'My Evil Cats',kit:m.kit,trim:lightKit(m.kit)?'#1c1c1c':'#ffffff',fur:'#fff4dc',squad:sq0.slice(0,5).map(catById),custom:true}}
+ if(i===S.team&&!r.custom&&S.star&&S.star.inTeam&&!r.squad.some(c=>c.id===99))r.squad=[...r.squad.slice(0,4),starEntry()];return r}
 function teamList(){const l=TEAMS.map((t,i)=>i);if(S.my)l.push(TEAMS.length);return l}
 const DIFF=[{n:'Kitten',spd:.82,steal:.012,save:.5,err:90,react:40},{n:'Alley cat',spd:.96,steal:.026,save:.66,err:50,react:24},{n:'Lion',spd:1.07,steal:.04,save:.8,err:24,react:12}];
 const LENS=[2,4,6];
@@ -318,7 +318,7 @@ function newMatch(){G={P:[...mkTeam(S.team,0),...mkTeam(S.opp,1)],score:[0,0],ti
  for(const i of [0,1]){const t=TM(i?S.opp:S.team);$('#n'+i).textContent=t.n;$('#s'+i).style.cssText=`background:${t.kit};border-color:${t.fur}`}
  updBoard();startCrowd();if(isTouch())setBig(true);$('#xBig').textContent=isTouch()?'Pause':'Exit full screen';askReady(true)}
 function kickoff(side){const b=G.ball;for(const p of G.P){p.x=p.hx;p.y=p.hy;p.vx=p.vy=0;p.dir=p.team?Math.PI:0;p.cool=0;p.tackle=-30;p.hold=0;p.zoom=p.dizzy=p.pounce=p.wall=p.save=p.magnet=0;p.hop=p.spin=0}G.fx=[];G.conf=[];G.cam.init=false;G.hist=[];
- b.x=W/2;b.y=CY;b.vx=b.vy=0;b.kid++;const k=(side===0&&G.P.find(p=>p.cid===99))||G.P.find(p=>p.team===side&&p.role==='fwd');k.x=W/2+(side?18:-18);k.y=CY;b.owner=k;b.last=k;k.think=30;
+ b.x=W/2;b.y=CY;b.vx=b.vy=0;b.kid++;const k=(side===0&&G.P.find(p=>p.cid===99&&p.team===0&&p.role==='fwd'))||G.P.find(p=>p.team===side&&p.role==='fwd');k.x=W/2+(side?18:-18);k.y=CY;b.owner=k;b.last=k;k.think=30;
  for(const p of G.P)if(p.team!==side)p.cool=45;if(side===0)ctrl=k;G.charge=0;clearInp()}
 function clearInp(){inp.pass=inp.sw=inp.rel=inp.down=inp.drib=inp.sp=false;tShoot=false;G&&(G.charge=0)}
 function updBoard(){$('#g0').textContent=G.score[0];$('#g1').textContent=G.score[1]}
@@ -805,7 +805,7 @@ function renderStar(){const box=$('#star');tickEnergy();
  const t=S.star,inLvl=t.xp%100,mins=Math.ceil((100-t.energy)*30/60),tr=t.energy<20?'Too tired to train: rest a bit.':t.hunger<20?'Too hungry to train: feed your cat.':'';
  box.innerHTML=`<h2>${esc(t.name)}</h2><p class="note">Your star cat · Level ${t.lvl} · special move: ${MOVES[t.move]}</p>
  <div class="sgrid"><div><div class="sprev"><canvas id="starCv"></canvas></div><div class="row" style="justify-content:flex-start;margin-top:10px"><button class="big alt" id="sEdit">Change look</button><button class="big alt" id="sBack">Back to menu</button></div>
- <label class="tog"><input type="checkbox" id="sIn" ${t.inTeam?'checked':''}> Play ${esc(t.name)} in my team (replaces my last forward)</label></div><div>
+ <label class="tog"><input type="checkbox" id="sIn" ${t.inTeam?'checked':''}> Play ${esc(t.name)} for the club I pick (replaces its last attacker). For My Evil Cats, put ${esc(t.name)} in a position in the team builder.</label></div><div>
  <div class="meter xp"><span>Level ${t.lvl}</span><span class="bar"><i style="width:${inLvl}%"></i></span><span>${inLvl}/100 XP</span></div>
  <div class="meter hu"><span>Hunger</span><span class="bar"><i style="width:${t.hunger}%"></i></span><span>${t.hunger}%</span></div>
  <div class="meter"><span>Energy</span><span class="bar"><i style="width:${t.energy}%"></i></span><span>${t.energy}%</span></div>
