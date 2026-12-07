@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="build" content="20261207220217">
+<meta name="build" content="20261207221632">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -276,7 +276,7 @@ function TM(i){let r;if(i<TEAMS.length){const t=TEAMS[i];r=Object.assign({},t,{s
  else{const m=S.my,ids=m.ids.filter(x=>x!==99||S.star),gk=ids.includes(m.gk)?m.gk:ids[0];const sq0=[gk,...ids.filter(x=>x!==gk)];for(const c of POOL){if(sq0.length>=5)break;if(!sq0.includes(c.id))sq0.push(c.id)}r={n:'My Evil Cats',kit:m.kit,trim:lightKit(m.kit)?'#1c1c1c':'#ffffff',fur:'#fff4dc',squad:sq0.slice(0,5).map(catById),custom:true}}
  if(i===S.team&&!r.custom&&S.star&&S.star.inTeam&&!r.squad.some(c=>c.id===99))r.squad=[...r.squad.slice(0,4),starEntry()];return r}
 function teamList(){const l=TEAMS.map((t,i)=>i);if(S.my)l.push(TEAMS.length);return l}
-const DIFF=[{n:'Kitten',spd:.82,steal:.012,save:.5,err:90,react:40},{n:'Alley cat',spd:.96,steal:.026,save:.66,err:50,react:24},{n:'Lion',spd:1.07,steal:.04,save:.8,err:24,react:12}];
+const DIFF=[{n:'Kitten',spd:.82,steal:.012,save:.5,err:90,react:40},{n:'Alley cat',spd:.96,steal:.026,save:.66,err:50,react:24},{n:'Lion',spd:1.07,steal:.04,save:.8,err:24,react:12},{n:'Sabre-tooth',spd:1.15,steal:.052,save:.87,err:12,react:6}];
 const LENS=[2,4,6];
 let st={};try{st=JSON.parse(localStorage.getItem('whiskercup')||'{}')}catch(e){}
 const mkS=st=>({team:st.team??0,opp:st.opp??1,diff:st.diff??1,len:st.len??1,mins:Math.min(10,Math.max(1,Math.round(+(st.mins??LENS[st.len??1])||4))),rec:st.rec||{w:0,d:0,l:0},my:st.my||null,toy:(st.owned||[]).includes(st.toy)?st.toy:'yarn',owned:st.owned||['yarn'],muted:!!st.muted,crowd:st.crowd??true,treats:st.treats??100,star:st.star||null,boost:st.boost||{},savedAt:st.savedAt||0});
@@ -559,7 +559,7 @@ function special(p,human){const b=G.ball,t=spType(p),mine=b.owner===p,side=p.tea
  else if(t==='pounce'){const a=Math.atan2(b.y-p.y,b.x-p.x);p.vx=Math.cos(a)*11;p.vy=Math.sin(a)*11;p.dir=a;p.tackle=16;p.pounce=22}
  else if(t==='hiss'){for(const q of G.P)if(q.team!==side&&dst(q,p)<140){const a=Math.atan2(q.y-p.y,q.x-p.x);q.vx=Math.cos(a)*7;q.vy=Math.sin(a)*7;q.cool=45;q.dizzy=18;if(b.owner===q){b.owner=null;b.vx=Math.cos(a)*7;b.vy=Math.sin(a)*7;b.kid++}}G.fx.push({ring:1,x:p.x,y:p.y,t:25,col:'#ff6b6b'})}
  else if(t==='wall')p.wall=200;else if(t==='save')p.save=240;else if(t==='magnet')p.magnet=160;
- p.spCd=human?600:600*(side?[1.7,1.25,.95][S.diff]:1.25);fxText(p,p.sp.n+'!',side?'#fff4dc':'#ffd84a');snd('special');return true}
+ p.spCd=human?600:600*(side?[1.7,1.25,.95,.75][S.diff]:1.25);fxText(p,p.sp.n+'!',side?'#fff4dc':'#ffd84a');snd('special');return true}
 function aiSpecial(p){const b=G.ball,t=spType(p),side=p.team,dx=side?-1:1,mine=b.owner===p,own=side?PR:PL,opp=side?PL:PR,dG=hyp(opp-p.x,CY-p.y),oo=b.owner&&b.owner.team!==side,dB=dst(p,b);let go=false;
  if(t==='rocket'||t==='curve')go=mine&&dG<420&&dG>150;else if(t==='zoom')go=mine&&dG>350;else if(t==='hairball')go=mine&&G.P.some(q=>q.team!==side&&dst(q,p)<90);
  else if(t==='pounce')go=oo&&dB<150&&dB>40;else if(t==='hiss')go=oo&&dB<100;else if(t==='wall')go=!b.owner&&dx*b.vx<-4&&Math.abs(b.x-own)<500&&dB<220;
@@ -779,7 +779,7 @@ function pkKeeper(t){return G.P.find(p=>p.team===t&&p.role==='gk')}
 function newKick(){const P=G.pk,n0=P.log[0].length,n1=P.log[1].length,who=n0===n1?P.first:1-P.first,n=P.log[who].length,tk=P.order[who][n%5];
  P.k={who,ph:who===0?'aim':'dive',t:0,taker:tk,keeper:pkKeeper(1-who),u:0,v:.35,pow:0,charging:false,dive:{u:0,v:.25},dcol:0,res:null,anim:0,fx:0};
  if(who===1){const us=[-.82,-.5,0,.5,.82],u=us[Math.floor(R()*5)],v=R()<.45?.72:.2,pow=.55+R()*.38,sk=tk.st.sho;
-  let miss=R()<.1-.05*sk;P.k.cpu={u:miss?(R()<.5?-1:1)*(1.08+R()*.15):u+(R()-.5)*.12,v:miss&&R()<.5?1.15:v,pow,miss}}
+  let miss=R()<(.1-.05*sk)*(S.diff>=3?.5:1);P.k.cpu={u:miss?(R()<.5?-1:1)*(1.08+R()*.15):u+(R()-.5)*.12,v:miss&&R()<.5?1.15:v,pow,miss}}
  clearInp();pkTap=null}
 function pkDecided(){const P=G.pk,[a,b]=P.s,n0=P.log[0].length,n1=P.log[1].length;
  if(n0<=5&&n1<=5&&(n0<5||n1<5)){return a+Math.max(0,5-n0)<b||b+Math.max(0,5-n1)<a}
