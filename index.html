@@ -45,6 +45,7 @@ header.top{margin-bottom:8px!important;display:flex;align-items:center;justify-c
 .big:active{transform:translateY(2px);box-shadow:0 2px 0 #b8325f}
 .big.alt{background:var(--line);color:var(--ink);box-shadow:none}
 button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.padhint{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;font-size:13px;color:var(--muted)}.padhint[hidden]{display:none}body.big .padhint{display:none}#padToast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:50;background:#0b1f14;color:#fff4dc;padding:10px 16px;border-radius:12px;font:800 14px Nunito,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.3);transition:opacity .3s;pointer-events:none}#padToast[hidden]{display:none}
 .hint{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:8px;color:var(--muted);font-size:13px}
 .touch .hint{display:none}
 kbd{font:800 12px Nunito,sans-serif;background:var(--panel);border:2px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:1px 6px;color:var(--ink)}
@@ -181,7 +182,7 @@ textarea{width:100%;min-height:90px;font:600 13px/1.4 ui-monospace,Menlo,monospa
     <div class="vs" id="vs"></div>
     <div class="rec" id="rec"></div>
     <button class="big go" id="go">Kick off</button>
-    <div class="hint"><span><kbd>WASD</kbd> / <kbd>←↑↓→</kbd> move</span><span><kbd>Space</kbd> pass · tackle</span><span><kbd>E</kbd> dribble move</span><span><kbd>G</kbd> special move</span><span><kbd>F</kbd> hold to shoot</span><span><kbd>R</kbd> sprint</span><span><kbd>Q</kbd> switch to cat nearest the ball</span><span><kbd>P</kbd> pause</span></div>
+    <div class="hint"><span><kbd>WASD</kbd> / <kbd>←↑↓→</kbd> move</span><span><kbd>Space</kbd> pass · tackle</span><span><kbd>E</kbd> dribble move</span><span><kbd>G</kbd> special move</span><span><kbd>F</kbd> hold to shoot</span><span><kbd>R</kbd> sprint</span><span><kbd>Q</kbd> switch to cat nearest the ball</span><span><kbd>P</kbd> pause</span></div><div class="padhint" hidden><b>🎮 Controller:</b> <span>Left stick / D-pad move</span><span><kbd>A</kbd> pass · tackle · ready</span><span><kbd>B</kbd> hold to shoot</span><span><kbd>X</kbd> dribble</span><span><kbd>Y</kbd> special</span><span><kbd>LB</kbd> switch cat</span><span><kbd>RB</kbd>/<kbd>RT</kbd> sprint</span><span><kbd>Start</kbd> pause · skip replay</span></div>
   </div>
 </section>
 
@@ -208,6 +209,7 @@ textarea{width:100%;min-height:90px;font:600 13px/1.4 ui-monospace,Menlo,monospa
 <section id="star" class="scr off"></section>
 <section id="train" class="scr off"></section>
 <section id="shop" class="scr off"></section>
+<div id="padToast" role="status" hidden></div>
 <section id="saves" class="scr off">
   <h2>Save &amp; load</h2>
   <p class="note">Your progress saves by itself in this browser every time something changes: teams, star cat, training, fish treats, toys, record and settings. <span id="savedAt"></span></p>
@@ -244,7 +246,7 @@ textarea{width:100%;min-height:90px;font:600 13px/1.4 ui-monospace,Menlo,monospa
     <div class="ov" id="ovPause"><div class="card"><h2>Paused</h2><p>Catnap break.</p><div class="row"><button class="big" id="resume">Resume</button><button class="big alt" id="quit">Change teams</button></div></div></div>
     <div class="ov" id="ovFt"><div class="card"><h2 id="ftT">Full time</h2><p id="ftS"></p><p class="status" id="ftR"></p><div class="row"><button class="big" id="again">Rematch</button><button class="big alt" id="toMenu">Change teams</button></div></div></div>
   </div>
-  <div class="hint"><span><kbd>WASD</kbd> / <kbd>←↑↓→</kbd> move</span><span><kbd>Space</kbd> / <kbd>J</kbd> pass, or tackle without the ball</span><span><kbd>E</kbd> dribble move: a burst that can't be tackled</span><span><kbd>G</kbd> your cat's special move</span><span><kbd>F</kbd> hold to power a shot, aim with up/down</span><span><kbd>R</kbd> sprint</span><span><kbd>Q</kbd> switch to cat nearest the ball</span><span><kbd>P</kbd> pause</span></div>
+  <div class="hint"><span><kbd>WASD</kbd> / <kbd>←↑↓→</kbd> move</span><span><kbd>Space</kbd> / <kbd>J</kbd> pass, or tackle without the ball</span><span><kbd>E</kbd> dribble move: a burst that can't be tackled</span><span><kbd>G</kbd> your cat's special move</span><span><kbd>F</kbd> hold to power a shot, aim with up/down</span><span><kbd>R</kbd> sprint</span><span><kbd>Q</kbd> switch to cat nearest the ball</span><span><kbd>P</kbd> pause</span></div><div class="padhint" hidden><b>🎮 Controller:</b> <span>Left stick / D-pad move</span><span><kbd>A</kbd> pass · tackle · ready</span><span><kbd>B</kbd> hold to shoot</span><span><kbd>X</kbd> dribble</span><span><kbd>Y</kbd> special</span><span><kbd>LB</kbd> switch cat</span><span><kbd>RB</kbd>/<kbd>RT</kbd> sprint</span><span><kbd>Start</kbd> pause · skip replay</span></div>
 </section>
 </div>
 <script>
@@ -341,8 +343,29 @@ function take(q){const b=G.ball;b.owner=q;b.last=q;q.think=q.team?G.d.react:DIFF
 const inp={mx:0,my:0,spr:false,shoot:false,pass:false,sw:false,rel:false,down:false,drib:false,sp:false},keys=new Set();
 let jx=0,jy=0,tSpr=false,tShoot=false;
 const KL=['ArrowLeft','KeyA'],KR=['ArrowRight','KeyD'],KU=['ArrowUp','KeyW'],KD=['ArrowDown','KeyS'],has=a=>a.some(k=>keys.has(k));
-function readInput(){const r=G&&G.rot,ax=r?-jy:jx,ay=r?jx:jy;inp.mx=cl((has(KR)?1:0)-(has(KL)?1:0)+ax,-1,1);inp.my=cl((has(KD)?1:0)-(has(KU)?1:0)+ay,-1,1);
- inp.spr=keys.has('KeyR')||tSpr;inp.shoot=keys.has('KeyF')||tShoot}
+function readInput(){pollPad();const r=G&&G.rot,px=GP?GP.ax:0,py=GP?GP.ay:0,ax=r?-(jy+py):(jx+px),ay=r?(jx+px):(jy+py);inp.mx=cl((has(KR)?1:0)-(has(KL)?1:0)+ax,-1,1);inp.my=cl((has(KD)?1:0)-(has(KU)?1:0)+ay,-1,1);
+ inp.spr=keys.has('KeyR')||tSpr||!!(GP&&GP.spr);inp.shoot=keys.has('KeyF')||tShoot||!!(GP&&GP.shoot)}
+let GP=null,gpPrev=[],gpId='',gpNav=0;
+function padToast(t){const e=$('#padToast');e.textContent=t;e.hidden=false;clearTimeout(padToast.h);padToast.h=setTimeout(()=>e.hidden=true,2600)}
+function padNav(dir){const scr=['menu','builder','star','train','saves','shop'].map(x=>$('#'+x)).find(x=>x&&!x.classList.contains('off'));const root=$('#ovTrain.on')||(state!=='menu'&&state!=='play'?document.querySelector('#game .ov.on'):null)||scr;if(!root)return;
+ const L=[...root.querySelectorAll('button:not([disabled]),input,select,textarea')].filter(e=>e.offsetParent!==null&&!e.hidden);if(!L.length)return;let i=L.indexOf(document.activeElement);i=i<0?0:(i+dir+L.length)%L.length;L[i].focus();L[i].scrollIntoView({block:'nearest'})}
+function padBack(){const b=[...document.querySelectorAll('#shopBack,#trBack,button')].find(e=>e.offsetParent!==null&&/^back( to menu)?$/i.test(e.textContent.trim()));b&&b.click()}
+function pollPad(){const gs=navigator.getGamepads?[...navigator.getGamepads()]:[];const g=gs.find(x=>x&&x.connected);
+ if(!g){if(gpId){gpId='';GP=null;document.querySelectorAll('.padhint').forEach(e=>e.hidden=true);padToast('Controller disconnected')}return}
+ if(g.id!==gpId){gpId=g.id;gpPrev=g.buttons.map(b=>b.pressed);document.querySelectorAll('.padhint').forEach(e=>e.hidden=false);padToast('🎮 Controller connected');}
+ const B=i=>!!(g.buttons[i]&&(g.buttons[i].pressed||g.buttons[i].value>.5)),E=i=>B(i)&&!gpPrev[i];
+ let ax=g.axes[0]||0,ay=g.axes[1]||0;if(hyp(ax,ay)<.2){ax=0;ay=0}if(B(14))ax=-1;if(B(15))ax=1;if(B(12))ay=-1;if(B(13))ay=1;
+ GP={ax,ay,spr:B(5)||B(7)||B(10),shoot:state==='play'&&B(1)};
+ if(TG){if(E(0)||E(1))tgPress()}
+ else if(state==='play'){if(E(0))inp.pass=true;if(E(1))inp.down=true;if(gpPrev[1]&&!B(1))inp.rel=true;if(E(2))inp.drib=true;if(E(3))inp.sp=true;if(E(4))inp.sw=true;if(E(9)||E(8))togglePause()}
+ else if(state==='ready'){if(E(0)||E(9))meReady()}
+ else if(state==='goal'){if(E(9)||E(8))skipCut()}
+ else if(state==='pause'){if(E(9)||E(0))togglePause();else if(E(1))$('#quit').click()}
+ else if(state==='ft'){if(E(0)||E(9))$('#again').click();else if(E(1))$('#toMenu').click()}
+ else{const t=performance.now(),mv=Math.abs(ay)>.6?Math.sign(ay):Math.abs(ax)>.6?Math.sign(ax):0;if(mv&&t-gpNav>180){gpNav=t;padNav(mv)}if(!mv)gpNav=0;
+  if(E(0)){const a=document.activeElement;if(a&&a!==document.body&&a.click)a.click()}if(E(1))padBack();if(E(9)&&!$('#menu').classList.contains('off'))$('#go').click()}
+ gpPrev=g.buttons.map((b,i)=>B(i))}
+addEventListener('gamepadconnected',()=>pollPad());addEventListener('gamepaddisconnected',()=>pollPad());
 addEventListener('keydown',e=>{if(TG&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();if(!e.repeat)tgPress();return}if(state==='menu')return;const k=e.code;if(state==='ready'){if(k==='Space'||k==='Enter'||k==='KeyJ'){e.preventDefault();if(!e.repeat)meReady()}return}if(state==='goal'&&(k==='Space'||k==='Enter'||k==='Escape')){e.preventDefault();if(!e.repeat)skipCut();return}
  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(k))e.preventDefault();
  if(e.repeat)return;keys.add(k);
