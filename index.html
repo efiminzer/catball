@@ -92,6 +92,7 @@ kbd{font:800 12px Nunito,sans-serif;background:var(--panel);border:2px solid var
 .kitb{width:44px;height:44px;border-radius:50%;border:3px solid var(--line);cursor:pointer}.kitb[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--pink)}
 .picked{display:grid;gap:6px}.picked .sq{grid-template-columns:minmax(0,1fr) auto auto}
 .slot{padding:12px;border:2px dashed var(--line);border-radius:12px;color:var(--muted);font-size:14px}
+.pos{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 10px;border-radius:12px;border:2px dashed var(--line);background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer;min-height:58px;width:100%}.pos.full{border-style:solid;border-color:transparent;background:color-mix(in srgb,var(--line) 32%,transparent)}.pos.on{border:2px solid var(--pink);box-shadow:0 0 0 3px color-mix(in srgb,var(--pink) 22%,transparent)}.pos .role{font-size:12px;padding:5px 0}.pos .role.GK{background:#f2c230;color:#3a2a00}.pos .role.DEF{background:#2f6fe0;color:#fff}.pos .role.FWD{background:#ff5d93;color:#fff}.pos .emp{color:var(--muted);font-size:14px}.pickfor{font:800 13px Nunito,sans-serif;margin:0 0 8px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,var(--pink) 14%,transparent)}.fit{font:800 11px Nunito,sans-serif;color:#15a077}.inpos{font:800 11px Nunito,sans-serif;color:var(--pink)}
 .mini{min-height:36px;min-width:44px;border-radius:9px;border:2px solid var(--line);background:transparent;color:var(--ink);font:800 12px Nunito,sans-serif;cursor:pointer}
 .mini[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
 .poolhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
@@ -189,12 +190,12 @@ textarea{width:100%;min-height:90px;font:600 13px/1.4 ui-monospace,Menlo,monospa
 
 <section id="builder" class="off">
   <h2>Build your own team</h2>
-  <p class="lead" style="margin:0;color:var(--muted)">Pick any 5 cats from any club. Choose who goes in goal with the GK button. The first two others play defence, the last two play up front.</p>
+  <p class="lead" style="margin:0;color:var(--muted)">Pick 1 goalkeeper, 2 defenders and 2 attackers from any club. Tap a position, then tap a cat to put it there. Each cat plays in the position you give it.</p>
   <div class="bgrid">
     <div>
       <label class="lab" for="tName" style="display:block">Team name</label><input id="tName" value="My Evil Cats" readonly tabindex="-1" style="opacity:.75;cursor:default">
       <div class="lab">Kit colour</div><div class="opts" id="kits"></div>
-      <div class="lab">Your five <span id="cnt"></span></div><div class="picked" id="picked"></div>
+      <div class="lab">Your line-up <span id="cnt"></span></div><div class="picked" id="picked"></div>
       <div class="row" style="justify-content:flex-start;margin-top:16px"><button class="big" id="saveT">Save team</button><button class="big alt" id="cancelT">Cancel</button></div>
       <p class="msg" id="bmsg" role="status"></p>
     </div>
@@ -699,23 +700,27 @@ function drawPreview(t){const w=pv.clientWidth,h=pv.clientHeight;if(!w)return;co
 /* ---------- team builder ---------- */
 const KITS=['#ff5d93','#d93a3a','#ff8a1f','#f2c230','#15a077','#2f6fe0','#7b3fbf','#1c1c1c','#f4f4f4'];
 let draft=null;
-function openBuilder(){draft=S.my?{n:S.my.n,kit:S.my.kit,ids:S.my.ids.slice(),gk:S.my.gk}:{n:'My Evil Cats',kit:KITS[0],ids:[],gk:null};
+const SLOTS=[['GK','Goalkeeper'],['DEF','Defender'],['DEF','Defender'],['FWD','Attacker'],['FWD','Attacker']];
+function openBuilder(){const m=S.my,sl=m?(m.slots||[m.gk,...m.ids.filter(x=>x!==m.gk)]).slice(0,5):[];while(sl.length<5)sl.push(null);
+ draft={n:'My Evil Cats',kit:m?m.kit:KITS[0],slots:sl.map(x=>x==null||(x===99&&!S.star)?null:x),sel:0};draft.sel=Math.max(0,draft.slots.indexOf(null));
  $('#tName').value='My Evil Cats';$('#menu').classList.add('off');$('#builder').classList.remove('off');$('#bmsg').textContent='';renderBuilder();scrollTo(0,0)}
 function closeBuilder(){$('#builder').classList.add('off');$('#menu').classList.remove('off');renderMenu()}
 function renderBuilder(){
  $('#kits').innerHTML=KITS.map(k=>`<button class="kitb" data-k="${k}" style="background:${k}" aria-label="Kit ${k}" aria-pressed="${draft.kit===k}"></button>`).join('');
- if(draft.gk!==null&&!draft.ids.includes(draft.gk))draft.gk=null;if(draft.gk===null&&draft.ids.length)draft.gk=draft.ids.find(i=>catById(i).nat==='GK')??draft.ids[0];
- const order=draft.gk===null?draft.ids:[draft.gk,...draft.ids.filter(i=>i!==draft.gk)];let fi=0;
- $('#cnt').textContent=`(${draft.ids.length}/5)`;
- $('#picked').innerHTML=order.map(i=>{const c=catById(i),r=i===draft.gk?'GK':ROLES[1+fi++];return `<div class="sq"><span class="nm"><span class="fd" style="background:${c.look.fur};border-color:${c.look.fur2}"></span><span><b>${esc(c.name)}</b> <span class="club">· ${r}</span>${spLine(c)}${bars(c)}</span></span><button class="mini" data-gk="${i}" aria-pressed="${i===draft.gk}">GK</button><button class="mini" data-rm="${i}" aria-label="Remove ${esc(c.name)}">✕</button></div>`}).join('')+Array.from({length:5-draft.ids.length},()=>'<div class="slot">Empty spot: pick a cat</div>').join('');
+ const n=draft.slots.filter(x=>x!=null).length,sr=SLOTS[draft.sel];$('#cnt').textContent=`(${n}/5)`;
+ $('#picked').innerHTML=draft.slots.map((id,i)=>{const [rk,rn]=SLOTS[i],on=i===draft.sel;if(id==null)return `<button class="pos${on?' on':''}" data-slot="${i}" aria-pressed="${on}"><span class="role ${rk}">${rk}</span><span class="emp">${on?'Now pick':'Tap to pick'} ${rk==='GK'?'a goalkeeper':rk==='DEF'?'a defender':'an attacker'}</span><span></span></button>`;
+  const c=catById(id);return `<div class="pos full${on?' on':''}" data-slot="${i}" role="button" tabindex="0" aria-pressed="${on}"><span class="role ${rk}">${rk}</span><span class="nm"><span class="fd" style="background:${c.look.fur};border-color:${c.look.fur2}"></span><span><b>${c.star?'★ ':''}${esc(c.name)}</b> <span class="club">· natural ${c.nat}</span>${spLine(c)}${bars(c)}</span></span><button class="mini" data-rm="${i}" aria-label="Remove ${esc(c.name)}">✕</button></div>`}).join('');
  const sb=$('#sortBy').value,key=c=>sb==='o'?ovr(c):c.s[+sb];
- $('#pool').innerHTML=(S.star?[starEntry(),...POOL]:POOL.slice()).sort((a,b)=>key(b)-key(a)).map(c=>{const on=draft.ids.includes(c.id);return `<button class="card2" data-id="${c.id}" aria-pressed="${on}" ${!on&&draft.ids.length>=5?'disabled':''}><span class="top"><span class="nm"><span class="fd" style="background:${c.look.fur};border-color:${c.look.fur2}"></span><b>${esc(c.name)}</b></span><span class="ovr">${ovr(c)}</span></span><span class="club">${c.star?'Your star cat':esc(TEAMS[c.ti].n)} · natural ${c.nat}</span>${spLine(c)}${bars(c)}</button>`}).join('')}
-$('#pool').onclick=e=>{const b=e.target.closest('.card2');if(!b||b.disabled)return;const id=+b.dataset.id,i=draft.ids.indexOf(id);if(i>=0)draft.ids.splice(i,1);else if(draft.ids.length<5)draft.ids.push(id);$('#bmsg').textContent='';renderBuilder()};
-$('#picked').onclick=e=>{const g=e.target.closest('[data-gk]'),r=e.target.closest('[data-rm]');if(g)draft.gk=+g.dataset.gk;if(r){draft.ids=draft.ids.filter(x=>x!==+r.dataset.rm)}if(g||r)renderBuilder()};
+ $('#pool').innerHTML=`<p class="pickfor">Picking: ${sr[1]} (${sr[0]}). Cats marked <span class="fit">natural ${sr[0]} ✓</span> are built for it.</p>`+(S.star?[starEntry(),...POOL]:POOL.slice()).sort((a,b)=>key(b)-key(a)).map(c=>{const at=draft.slots.indexOf(c.id),fit=c.nat===sr[0];return `<button class="card2" data-id="${c.id}" aria-pressed="${at>=0}"><span class="top"><span class="nm"><span class="fd" style="background:${c.look.fur};border-color:${c.look.fur2}"></span><b>${esc(c.name)}</b></span><span class="ovr">${ovr(c)}</span></span><span class="club">${c.star?'Your star cat':esc(TEAMS[c.ti].n)} · natural ${c.nat}${fit?' <span class="fit">✓</span>':''}${at>=0?` · <span class="inpos">in your team: ${SLOTS[at][0]}</span>`:''}</span>${spLine(c)}${bars(c)}</button>`}).join('')}
+$('#pool').onclick=e=>{const b=e.target.closest('.card2');if(!b||b.disabled)return;const id=+b.dataset.id,at=draft.slots.indexOf(id),i=draft.sel;
+ if(at===i){draft.slots[i]=null}else{if(at>=0)draft.slots[at]=draft.slots[i];draft.slots[i]=id;const nx=draft.slots.findIndex((x,k)=>x==null&&k>i),any=draft.slots.indexOf(null);draft.sel=nx>=0?nx:any>=0?any:i}
+ $('#bmsg').textContent='';renderBuilder()};
+$('#picked').onclick=e=>{const rm=e.target.closest('[data-rm]');if(rm){const i=+rm.dataset.rm;draft.slots[i]=null;draft.sel=i;renderBuilder();return}const sl=e.target.closest('[data-slot]');if(sl){draft.sel=+sl.dataset.slot;renderBuilder();if(innerWidth<760)$('#pool').scrollIntoView({behavior:'smooth',block:'start'})}};
+$('#picked').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.slot!=null){e.preventDefault();e.target.click()}};
 $('#kits').onclick=e=>{const b=e.target.closest('.kitb');if(!b)return;draft.kit=b.dataset.k;renderBuilder()};
 $('#sortBy').onchange=renderBuilder;
-$('#saveT').onclick=()=>{if(draft.ids.length<5){$('#bmsg').textContent=`Pick ${5-draft.ids.length} more cat${draft.ids.length===4?'':'s'} first.`;return}
- S.my={n:'My Evil Cats',kit:draft.kit,ids:draft.ids.slice(),gk:draft.gk};S.team=TEAMS.length;save();closeBuilder()};
+$('#saveT').onclick=()=>{const miss=draft.slots.map((x,i)=>x==null?SLOTS[i][1].toLowerCase():null).filter(Boolean);if(miss.length){$('#bmsg').textContent=`Still empty: ${[...new Set(miss)].map(m=>m+(miss.filter(x=>x===m).length>1?'s':'')).join(', ')}.`;return}
+ S.my={n:'My Evil Cats',kit:draft.kit,slots:draft.slots.slice(),ids:draft.slots.slice(),gk:draft.slots[0]};S.team=TEAMS.length;save();closeBuilder()};
 $('#cancelT').onclick=closeBuilder;$('#buildBtn').onclick=openBuilder;
 
 
