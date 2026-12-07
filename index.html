@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="build" content="20261207221632">
+<meta name="build" content="20261207222532">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -421,6 +421,13 @@ function human(p,dt){if(inp.sp&&p.spCd<=0)special(p,true);else if(inp.sp)fxText(
   if(inp.rel&&G.charge>0){shoot(p,G.charge,CY+(Math.abs(my)>.2?Math.sign(my)*72:(R()-.5)*40)+(R()-.5)*(G.charge>.92?80:18)*(1-.4*p.st.sho));G.charge=0}
   else if(inp.pass&&!pass(p,true))kick(p,p.x+Math.cos(p.dir)*200,p.y+Math.sin(p.dir)*200,9)}
  else{G.charge=0;if((inp.pass||inp.down)&&p.tackle<=-20){p.tackle=14;const a=dst(p,b)<90?Math.atan2(b.y-p.y,b.x-p.x):p.dir;p.vx=Math.cos(a)*6.8;p.vy=Math.sin(a)*6.8;p.dir=a;snd('swipe')}}}
+function laneOpen(p,tx,ty){let f=1e9;for(const o of G.P)if(o.team!==p.team){const q={x:o.x+o.vx*6,y:o.y+o.vy*6};f=Math.min(f,segD(q,p,{x:tx,y:ty}))}return f}
+function smartDir(p,dx,opp){const gA=Math.atan2(CY-p.y,opp-p.x);let best=gA,bs=-1e9,bf=0;
+ for(let k=-9;k<=9;k++){const a=gA+k*Math.PI/20;if(Math.cos(a)*dx<-.15)continue;const ex=p.x+Math.cos(a)*110,ey=p.y+Math.sin(a)*110;
+  const free=Math.min(laneOpen(p,ex,ey),90),edge=Math.max(0,PT+40-ey,ey-(PB-40))+Math.max(0,PL+30-ex,ex-(PR-30));
+  const sc=free*1.3+Math.cos(a-gA)*45-edge*2.5;if(sc>bs){bs=sc;best=a;bf=free}}return {a:best,free:bf}}
+function smartPass(p){const m=bestMate(p,false);if(!m)return false;const dx=p.team?-1:1,fwd=dx*(m.x-p.x);if(laneOpen(p,m.x,m.y)<34)return false;if(fwd<-60&&dst(p,m)>260)return false;return pass(p,false)}
+function smartShot(p,opp){const k=G.P.find(o=>o.team!==p.team&&o.role==='gk'),far=k&&k.y<CY?GY2-30:GY1+30;shoot(p,.5+R()*.45,(R()<.6?far:CY+(R()-.5)*90)+(R()-.5)*70*(1-.4*p.st.sho))}
 function ai(p,dt,ch){const b=G.ball,side=p.team,dx=side?-1:1,own=side?PR:PL,opp=side?PL:PR,D=side?G.d:DIFF[1],base=3.3*D.spd*(1+.14*p.st.spd)*(p.zoom>0?1.5:1);
  if(p.tackle>0&&p.role!=='gk')return;{const had=b.owner===p;if(p.spCd<=0&&R()<.08*dt)aiSpecial(p);if(had&&b.owner!==p)return}
  let tx=p.hx,ty=p.hy,sp=base*.8;const ours=b.owner&&b.owner.team===side;
@@ -429,6 +436,11 @@ function ai(p,dt,ch){const b=G.ball,side=p.team,dx=side?-1:1,own=side?PR:PL,opp=
   else if(!b.owner&&near<190&&hyp(b.vx,b.vy)<9){tx=b.x;ty=b.y;sp=base*1.15}
   else if(!b.owner&&dx*b.vx<-5){const t=(own+dx*24-b.x)/b.vx;if(t>0&&t<90)ty=cl(b.y+b.vy*t,GY1-8,GY2+8);sp=base*1.9}
   goTo(p,tx,ty,sp,dt);return}
+ if(b.owner===p&&side&&S.diff>=3){p.think-=dt;const dG=hyp(opp-p.x,CY-p.y);let pr=1e9;for(const o of G.P)if(o.team!==side)pr=Math.min(pr,dst(o,p));
+  const sd=smartDir(p,dx,opp),shotLane=laneOpen(p,opp,CY);
+  if(p.think<=0){if(dG<200||(dG<330&&(shotLane>26||pr<50)&&R()<.05*dt)){smartShot(p,opp);return}
+   if(sd.free<30&&pr<80&&smartPass(p))return;if(pr<120&&R()<.04*dt&&smartPass(p))return}
+  tx=p.x+Math.cos(sd.a)*130;ty=p.y+Math.sin(sd.a)*130;goTo(p,cl(tx,PL+30,PR-30),cl(ty,PT+30,PB-30),base*(.81+.06*p.st.dri),dt);return}
  if(b.owner===p){p.think-=dt;const dG=hyp(opp-p.x,CY-p.y);let pr=1e9,po=null;
   for(const o of G.P)if(o.team!==side){const d=dst(o,p);if(d<pr){pr=d;po=o}}
   tx=opp;ty=CY+(p.y-CY)*.5;if(po&&pr<110&&dx*(po.x-p.x)>-10)ty=p.y+(p.y>po.y?1:-1)*120;
