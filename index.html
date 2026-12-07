@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="build" content="20261207211614">
+<meta name="build" content="20261207220217">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -57,6 +57,7 @@ kbd{font:800 12px Nunito,sans-serif;background:var(--panel);border:2px solid var
 #menu .lead{margin:0 0 18px;color:var(--muted);font-size:17px}
 .lab{font-weight:800;margin:14px 0 6px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
+.minrow{display:flex;align-items:center;gap:8px}.mstep{width:44px;justify-content:center;font-size:22px;padding:0}#mins{width:76px;min-height:44px;border-radius:12px;border:2px solid var(--pink);background:transparent;color:var(--ink);font:800 20px Nunito,sans-serif;text-align:center;-moz-appearance:textfield}#mins::-webkit-inner-spin-button,#mins::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}#mins.bad{border-color:#e5484d}.minu{font-weight:700}.minhint{margin:6px 0 0;font-size:13px;color:var(--muted)}.minhint.bad{color:#e5484d;font-weight:800}
 .opt{min-height:44px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);padding:0 12px;font:700 15px Nunito,sans-serif;display:flex;align-items:center;gap:8px;cursor:pointer}
 .opt[aria-pressed=true]{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 15%,transparent)}
 .prev{position:relative;aspect-ratio:16/11;border-radius:16px;overflow:hidden;background:#2f8f4a}
@@ -174,7 +175,7 @@ textarea{width:100%;min-height:90px;font:600 13px/1.4 ui-monospace,Menlo,monospa
     <div class="lab">Your team</div><div class="opts" id="pTeam"></div><button class="opt" id="buildBtn">+ Build your own team</button>
     <div class="lab">Opponent</div><div class="opts" id="pOpp"></div>
     <div class="lab">Difficulty</div><div class="opts" id="pDiff"></div>
-    <div class="lab">Match length</div><div class="opts" id="pLen"></div>
+    <div class="lab"><label for="mins">Match length</label></div><div class="minrow"><button class="opt mstep" id="minDn" aria-label="One minute less">−</button><input id="mins" type="number" inputmode="numeric" min="1" max="10" step="1" aria-describedby="minHint"><span class="minu">minutes</span><button class="opt mstep" id="minUp" aria-label="One minute more">+</button></div><p class="minhint" id="minHint" role="status">Type 1 to 10 minutes.</p>
     <div class="lab">Toy locker</div>
     <button class="locker" id="lockerBtn" aria-expanded="false" aria-controls="drawer"><canvas id="toyIcon" width="88" height="88"></canvas><span>Playing with<br><span id="toyName"></span></span><span class="hd" id="lockHd">Open drawer</span></button>
     <div class="drawer" id="drawer"><div><div class="toys" id="toys"></div></div></div>
@@ -278,7 +279,7 @@ function teamList(){const l=TEAMS.map((t,i)=>i);if(S.my)l.push(TEAMS.length);ret
 const DIFF=[{n:'Kitten',spd:.82,steal:.012,save:.5,err:90,react:40},{n:'Alley cat',spd:.96,steal:.026,save:.66,err:50,react:24},{n:'Lion',spd:1.07,steal:.04,save:.8,err:24,react:12}];
 const LENS=[2,4,6];
 let st={};try{st=JSON.parse(localStorage.getItem('whiskercup')||'{}')}catch(e){}
-const mkS=st=>({team:st.team??0,opp:st.opp??1,diff:st.diff??1,len:st.len??1,rec:st.rec||{w:0,d:0,l:0},my:st.my||null,toy:(st.owned||[]).includes(st.toy)?st.toy:'yarn',owned:st.owned||['yarn'],muted:!!st.muted,crowd:st.crowd??true,treats:st.treats??100,star:st.star||null,boost:st.boost||{},savedAt:st.savedAt||0});
+const mkS=st=>({team:st.team??0,opp:st.opp??1,diff:st.diff??1,len:st.len??1,mins:Math.min(10,Math.max(1,Math.round(+(st.mins??LENS[st.len??1])||4))),rec:st.rec||{w:0,d:0,l:0},my:st.my||null,toy:(st.owned||[]).includes(st.toy)?st.toy:'yarn',owned:st.owned||['yarn'],muted:!!st.muted,crowd:st.crowd??true,treats:st.treats??100,star:st.star||null,boost:st.boost||{},savedAt:st.savedAt||0});
 const S=mkS(st);
 const save=()=>{S.savedAt=Date.now();try{localStorage.setItem('whiskercup',JSON.stringify(S))}catch(e){}};
 const hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,R=Math.random,dst=(a,b)=>hyp(a.x-b.x,a.y-b.y);
@@ -297,10 +298,14 @@ function opts(el,items,key,label,vals){el.innerHTML=items.map((it,i)=>{const v=v
  el.onclick=e=>{const b=e.target.closest('.opt');if(!b)return;S[key]=+b.dataset.i;if(key==='team'&&S.opp===S.team)S.opp=(S.team+1)%TEAMS.length;if(key==='opp'&&S.opp===S.team)S.team=(S.opp+1)%TEAMS.length;save();renderMenu()}}
 const bars=c=>`<div class="stats">${c.s.map((v,i)=>`<span class="st" title="${STN[i]}"><span>${STS[i]} <b>${v}</b></span><span class="bar"><i style="width:${v}%"></i></span></span>`).join('')}</div>`;
 const catRow=(c,role)=>`<span class="role">${role}</span><span class="nm"><span class="fd" style="background:${c.look.fur};border-color:${c.look.fur2}"></span><span><b>${c.star?'★ ':''}${esc(c.name)}</b>${c.star?' <span class="club">· your star cat</span>':''}${spLine(c)}${bars(c)}</span></span><span class="ovr">${ovr(c)}</span>`;
+function fixMins(){const e=$('#mins'),v=Math.round(+e.value);S.mins=Math.min(10,Math.max(1,isFinite(v)&&e.value!==''?v:S.mins));e.value=S.mins;e.classList.remove('bad');$('#minHint').classList.remove('bad');$('#minHint').textContent='Type 1 to 10 minutes.';save();return S.mins}
+$('#mins').addEventListener('input',()=>{const e=$('#mins'),v=+e.value,ok=e.value!==''&&Number.isInteger(v)&&v>=1&&v<=10;e.classList.toggle('bad',!ok&&e.value!=='');$('#minHint').classList.toggle('bad',!ok&&e.value!=='');$('#minHint').textContent=ok||e.value===''?'Type 1 to 10 minutes.':v<1?'The shortest match is 1 minute.':v>10?'The longest match is 10 minutes.':'Use whole minutes, like 3.';if(ok){S.mins=v;save()}});
+$('#mins').addEventListener('change',fixMins);$('#mins').addEventListener('blur',fixMins);$('#mins').addEventListener('keydown',e=>{if(e.key==='Enter'){fixMins();e.target.blur()}});
+$('#minDn').onclick=()=>{$('#mins').value=Math.max(1,S.mins-1);fixMins()};$('#minUp').onclick=()=>{$('#mins').value=Math.min(10,S.mins+1);fixMins()};
 function renderMenu(){if(S.team>=TEAMS.length&&!S.my)S.team=0;const sw=t=>`<span class="sw" style="background:${t.kit};border-color:${t.fur}"></span>${esc(t.n)}`;
  const tl=teamList();opts($('#pTeam'),tl.map(TM),'team',sw,tl);opts($('#pOpp'),TEAMS,'opp',sw);
  $('#buildBtn').textContent=S.my?'Edit my team':'+ Build your own team';
- $('#squad').innerHTML=TM(S.team).squad.map((c,i)=>`<div class="sq">${catRow(c,ROLES[i])}</div>`).join('');opts($('#pDiff'),DIFF,'diff',d=>d.n);opts($('#pLen'),LENS,'len',l=>l+' min');
+ $('#squad').innerHTML=TM(S.team).squad.map((c,i)=>`<div class="sq">${catRow(c,ROLES[i])}</div>`).join('');opts($('#pDiff'),DIFF,'diff',d=>d.n);if(document.activeElement!==$('#mins'))$('#mins').value=S.mins;
  $('#vs').textContent=`${TM(S.team).n} v ${TM(S.opp).n}`;
  $('#rec').textContent=`Your record: ${S.rec.w} won · ${S.rec.d} drawn · ${S.rec.l} lost`}
 function goMenu(){$('#skipBtn').hidden=true;document.body.classList.remove('cut','pens');state='menu';G=null;show('menu');stopCrowd();$('#menu').classList.remove('off');$('#game').classList.add('off');$('#pauseBtn').hidden=true;$('#teamsBtn').hidden=true;$('#fsBtn').hidden=true;setBig(false);showOv(null);renderMenu()}
@@ -316,7 +321,7 @@ function updMute(){$('#mute').textContent=S.muted?'Sound off':'Sound on';$('#cro
 function mkTeam(ti,side){const T=TM(ti);
  return [['gk',PL+24,CY],['def',300,240],['def',300,510],['fwd',520,290],['fwd',520,460]].map(([role,x,y],i)=>{const hx=side?W-x:x;
   return {team:side,role,hx,hy:y,x:hx,y,vx:0,vy:0,dir:side?Math.PI:0,cool:0,tackle:-30,think:0,touch:-1,hold:0,phase:R()*6,num:[1,4,5,9,10][i],cid:T.squad[i].id,name:T.squad[i].name,sp:T.squad[i].sp,spCd:300,zoom:0,dizzy:0,pounce:0,wall:0,save:0,magnet:0,t:Object.assign({kit:T.kit,trim:T.trim},T.squad[i].look),st:stv(T.squad[i])}})}
-function newMatch(){G={P:[...mkTeam(S.team,0),...mkTeam(S.opp,1)],score:[0,0],time:0,len:LENS[S.len]*60,d:DIFF[S.diff],ball:{x:W/2,y:CY,vx:0,vy:0,owner:null,kid:0,last:null,rot:0},celeb:0,msg:'',sing:0,singTeam:0,chantT:360,sc:1,cam:{x:0,y:0,init:false},stamina:1,charge:0,drib:0,dribCd:0,switchT:0,shake:0,clk:''};
+function newMatch(){G={P:[...mkTeam(S.team,0),...mkTeam(S.opp,1)],score:[0,0],time:0,len:fixMins()*60,d:DIFF[S.diff],ball:{x:W/2,y:CY,vx:0,vy:0,owner:null,kid:0,last:null,rot:0},celeb:0,msg:'',sing:0,singTeam:0,chantT:360,sc:1,cam:{x:0,y:0,init:false},stamina:1,charge:0,drib:0,dribCd:0,switchT:0,shake:0,clk:''};
  ctrl=G.P[3];kickoff(0);showOv(null);$('#menu').classList.add('off');$('#game').classList.remove('off');$('#pauseBtn').hidden=false;$('#teamsBtn').hidden=false;$('#fsBtn').hidden=false;
  for(const i of [0,1]){const t=TM(i?S.opp:S.team);$('#n'+i).textContent=t.n;$('#s'+i).style.cssText=`background:${t.kit};border-color:${t.fur}`}
  updBoard();startCrowd();if(isTouch())setBig(true);$('#xBig').textContent=isTouch()?'Pause':'Exit full screen';askReady(true)}
