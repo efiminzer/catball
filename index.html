@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="build" content="20261208002221">
+<meta name="build" content="20261208002410">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -479,7 +479,7 @@ function goal(side){const b=G.ball,s=b.last&&b.last.team===side?b.last:null;G.sc
 const CELS=[['zoomies','Zoomies lap!'],['pile','Cat pile!'],['spin','Tail spin!'],['dance','Dance party!'],['slide','Belly slide!'],['nap','Victory nap!']];
 function startCel(side,s){const team=G.P.filter(p=>p.team===side);s=s||team.find(p=>p.role==='fwd');let i;do{i=Math.floor(R()*CELS.length)}while(CELS.length>1&&i===G.lastCel);G.lastCel=i;
  const cx=cl(s.x,PL+170,PR-170),cy=cl(s.y,PT+130,PB-130),dir=s.y<CY?1:-1;
- G.cel={type:CELS[i][0],name:CELS[i][1],s,t:0,cx,cy,sx:(side?-1:1)*-.55,sy:dir*.85};G.skid=[];for(const p of G.P){p.slide=0;p.sl=null}
+ G.cel={type:CELS[i][0],name:CELS[i][1],s,t:0,cx,cy,sx:(side?-1:1)*-.55,sy:dir*.85};G.skid=[];for(const p of G.P){p.slide=0;p.sl=null;p.pj=0}
  const kit=TM(side?S.opp:S.team).kit;G.conf=[];for(let k=0;k<70;k++){const a=R()*7,v=2+R()*7;G.conf.push({x:s.x,y:s.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,col:[kit,'#ffcf3a','#ffffff',kit][k%4],r:R()*7,life:90+R()*80})}}
 function celebrate(dt){const K=G.cut;K.t+=dt;G.sing-=dt;
  if(K.ph==='goal'){celStep(dt);if(K.t>55){K.t=0;if(G.hist&&G.hist.length>30){K.ph='replay';K.rt=0;G.cam.init=false}else K.ph='close'}}
@@ -497,7 +497,7 @@ for(const p of G.P){p.hop=0;if(C.type!=='slide')p.slide=0;if(p.team!==G.side){go
  const ring=(p,i,n,rad,ox=C.cx,oy=C.cy,sp=4)=>{const a=i/n*Math.PI*2+T*.01;goTo(p,ox+Math.cos(a)*rad,oy+Math.sin(a)*rad,sp,dt)};
  switch(C.type){
   case 'zoomies':{const a=T*.075;goTo(s,C.cx+Math.cos(a)*130,C.cy+Math.sin(a)*95,7,dt);s.spin=0;mates.forEach((p,i)=>{ring(p,i,mates.length,38);bob(p,.7,.22)});if(T%14<dt)fxText(s,'💨','#fff',30);break}
-  case 'pile':{goTo(s,C.cx,C.cy,3,dt);bob(s,.5,.25);mates.forEach((p,i)=>{goTo(p,s.x+(i-1)*12,s.y+(i%2?10:-10),4.5,dt);if(dst(p,s)<45)bob(p,.9,.3)});mates.forEach((p,i)=>{if(dst(p,s)<45)p.spin=Math.sin(T*.45+i*2)*.35});s.spin=Math.sin(T*.5)*.3;if(T%7<dt){const V=['🔥','💥'];G.fx.push({x:s.x+(R()-.5)*160,y:s.y-34+(R()-.5)*80,txt:V[Math.floor(R()*V.length)],col:'#fff',t:46,t0:46,big:1})}if(T%40<dt)G.shake=Math.max(G.shake||0,5);break}
+  case 'pile':{let landed=0;mates.forEach((p,i)=>{p.spin=0;if(p.pj>0||dst(p,s)<45){p.pj=(p.pj||0)+dt;steer(p,0,0,dt,.5);p.hop=p.pj<22?Math.sin(p.pj/22*Math.PI)*.9:0;landed++}else goTo(p,s.x+(i-1)*12,s.y+(i%2?10:-10),4.5,dt)});s.spin=0;if(landed){steer(s,0,0,dt,.5)}else{goTo(s,C.cx,C.cy,3,dt);bob(s,.5,.25)}if(T%7<dt){const V=['🔥','🤯'];G.fx.push({x:s.x+(R()-.5)*160,y:s.y-34+(R()-.5)*80,txt:V[Math.floor(R()*V.length)],col:'#fff',t:46,t0:46,big:1})}break}
   case 'spin':{goTo(s,C.cx,C.cy,4,dt);if(dst(s,{x:C.cx,y:C.cy})<40){s.spin=(s.spin||0)+.32*dt;s.hop=.55+Math.abs(Math.sin(T*.12))*.5}mates.forEach((p,i)=>{ring(p,i,mates.length,85);bob(p,.4,.18)});if(T%30<dt)fxText(s,'★','#ffcf3a',40);break}
   case 'dance':{const line=[s,...mates];line.forEach((p,i)=>{goTo(p,C.cx+(i-(line.length-1)/2)*58,C.cy,4.5,dt);if(T>45){p.hop=Math.abs(Math.sin(T*.22+i*1.57))*.75;if(hyp(p.vx,p.vy)<.6)p.dir=-Math.PI/2+Math.sin(T*.18+i)*.7}});if(T%18<dt)fxText(line[Math.floor(R()*line.length)],R()<.5?'♪':'♫','#fff4dc',45);break}
   case 'slide':{const crew=[s,...mates];
