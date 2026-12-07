@@ -115,6 +115,8 @@ kbd{font:800 12px Nunito,sans-serif;background:var(--panel);border:2px solid var
 .toy{display:grid;grid-template-columns:56px minmax(0,1fr);gap:8px;align-items:center;text-align:left;padding:8px;border-radius:12px;border:2px solid rgba(255,255,255,.12);background:#2f5a3c;color:#fff4dc;font:inherit;cursor:pointer;min-height:44px}
 .toy[aria-pressed=true]{border-color:#ffd84a;box-shadow:0 0 0 2px #ffd84a inset}
 .toy canvas{width:56px;height:56px;background:rgba(0,0,0,.18);border-radius:10px}
+.toy.lock{opacity:.55}.toy .rar{display:table;font:800 10.5px Nunito,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:99px;color:#14140f;margin:2px 0}
+.shopg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:12px}.sc{display:grid;grid-template-rows:auto auto 1fr auto;gap:6px;padding:14px;border-radius:16px;background:#1f3d29;color:#fff4dc;border:2px solid rgba(255,255,255,.1);position:relative}.sc canvas{width:96px;height:96px;justify-self:center;background:radial-gradient(circle,rgba(255,255,255,.12),rgba(0,0,0,.15));border-radius:50%}.sc h3{margin:4px 0 0;font:400 17px Bungee,sans-serif}.sc p{margin:0;font-size:13px;opacity:.85}.sc .rar{justify-self:start;font:800 11px Nunito,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:2px 9px;border-radius:99px;color:#14140f}.sc .buy{min-height:44px;border:0;border-radius:12px;font:400 15px Bungee,sans-serif;cursor:pointer;background:var(--pink);color:#fff;box-shadow:0 3px 0 #b8325f}.sc .buy.sure{background:#ffcf3a;color:#3a2a00;box-shadow:0 3px 0 #b8901f}.sc .buy:disabled{background:#3b4a40;color:rgba(255,244,220,.6);box-shadow:none;cursor:default}.sc .buy.own{background:#15a077;box-shadow:0 3px 0 #0c6b4f}.sc .buy.on{background:transparent;border:2px solid #ffd84a;color:#ffd84a;box-shadow:none}.sc.r5{border-color:#ffcf3a;box-shadow:0 0 18px rgba(255,207,58,.35)}.sc.r4{border-color:rgba(255,138,31,.7)}.sc.r3{border-color:rgba(179,136,255,.6)}
 .toy b{display:block;font-size:14px}.toy span{font-size:12px;opacity:.85;line-height:1.3}
 @media(prefers-reduced-motion:reduce){.drawer{transition:none}}
 
@@ -162,7 +164,7 @@ textarea{width:100%;min-height:90px;font:600 13px/1.4 ui-monospace,Menlo,monospa
 
 <section id="menu">
   <div>
-    <div class="nav"><button class="navb" id="goStar">My star cat</button><button class="navb alt" id="goTrain">Training ground</button><button class="navb alt" id="goSave">Save &amp; load</button></div>
+    <div class="nav"><button class="navb" id="goStar">My star cat</button><button class="navb alt" id="goTrain">Training ground</button><button class="navb alt" id="goShop">Ball shop</button><button class="navb alt" id="goSave">Save &amp; load</button></div>
     <h2>Five-a-side football, played by cats</h2>
     <p class="lead">Pick your squad, pick a rival, and chase the toy. Pass, shoot, tackle and sprint your way to the cup.</p>
     <div class="lab">Your team</div><div class="opts" id="pTeam"></div><button class="opt" id="buildBtn">+ Build your own team</button>
@@ -205,6 +207,7 @@ textarea{width:100%;min-height:90px;font:600 13px/1.4 ui-monospace,Menlo,monospa
 
 <section id="star" class="scr off"></section>
 <section id="train" class="scr off"></section>
+<section id="shop" class="scr off"></section>
 <section id="saves" class="scr off">
   <h2>Save &amp; load</h2>
   <p class="note">Your progress saves by itself in this browser every time something changes: teams, star cat, training, fish treats, toys, record and settings. <span id="savedAt"></span></p>
@@ -269,7 +272,7 @@ function teamList(){const l=TEAMS.map((t,i)=>i);if(S.my)l.push(TEAMS.length);ret
 const DIFF=[{n:'Kitten',spd:.82,steal:.012,save:.5,err:90,react:40},{n:'Alley cat',spd:.96,steal:.026,save:.66,err:50,react:24},{n:'Lion',spd:1.07,steal:.04,save:.8,err:24,react:12}];
 const LENS=[2,4,6];
 let st={};try{st=JSON.parse(localStorage.getItem('whiskercup')||'{}')}catch(e){}
-const mkS=st=>({team:st.team??0,opp:st.opp??1,diff:st.diff??1,len:st.len??1,rec:st.rec||{w:0,d:0,l:0},my:st.my||null,toy:st.toy||'yarn',muted:!!st.muted,crowd:st.crowd??true,treats:st.treats??100,star:st.star||null,boost:st.boost||{},savedAt:st.savedAt||0});
+const mkS=st=>({team:st.team??0,opp:st.opp??1,diff:st.diff??1,len:st.len??1,rec:st.rec||{w:0,d:0,l:0},my:st.my||null,toy:(st.owned||[]).includes(st.toy)?st.toy:'yarn',owned:st.owned||['yarn'],muted:!!st.muted,crowd:st.crowd??true,treats:st.treats??100,star:st.star||null,boost:st.boost||{},savedAt:st.savedAt||0});
 const S=mkS(st);
 const save=()=>{S.savedAt=Date.now();try{localStorage.setItem('whiskercup',JSON.stringify(S))}catch(e){}};
 const hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,R=Math.random,dst=(a,b)=>hyp(a.x-b.x,a.y-b.y);
@@ -571,13 +574,15 @@ function acc(T){const a=T.acc;if(a==='crown'){c.strokeStyle='#ffcf3a';c.lineWidt
  else if(a==='band'){c.strokeStyle=T.trim==='#ffffff'?T.kit:T.trim;c.lineWidth=2.6;c.beginPath();c.moveTo(10.5,-8.3);c.quadraticCurveTo(9,0,10.5,8.3);c.stroke()}
  else if(a==='collar'){c.strokeStyle='#e23b3b';c.lineWidth=2.3;c.beginPath();c.moveTo(5.5,-6.5);c.quadraticCurveTo(4,0,5.5,6.5);c.stroke();c.fillStyle='#ffcf3a';c.beginPath();c.arc(5,0,1.7,0,7);c.fill()}}
 const TOYS=[
- {id:'yarn',n:'Yarn Ball',d:'The classic. Trails a loose thread.',fr:.976,bn:.7},
- {id:'bell',n:'Jingle Bell Ball',d:'Jingles every time it is kicked.',fr:.976,bn:.7},
- {id:'mouse',n:'Catnip Mouse',d:'Heavier, so it stops sooner and is easier to control. Squeaks!',fr:.969,bn:.55},
- {id:'feather',n:'Feather Pom',d:'Super light: rolls much further.',fr:.982,bn:.7},
- {id:'crinkle',n:'Crinkle Ball',d:'Shiny foil that crinkles when kicked.',fr:.976,bn:.7},
- {id:'pong',n:'Ping-Pong Ball',d:'Small and bouncy: flies off the walls.',fr:.978,bn:.92}];
-const TOY=()=>TOYS.find(x=>x.id===S.toy)||TOYS[0];
+ {id:'yarn',n:'Yarn Ball',d:'The classic. Trails a loose thread.',fr:.976,bn:.7,ra:0,pr:0},
+ {id:'bell',n:'Jingle Bell Ball',d:'Jingles every time it is kicked.',fr:.976,bn:.7,ra:1,pr:50},
+ {id:'mouse',n:'Catnip Mouse',d:'Heavier, so it stops sooner and is easier to control. Squeaks!',fr:.969,bn:.55,ra:2,pr:120},
+ {id:'feather',n:'Feather Pom',d:'Super light: rolls much further.',fr:.982,bn:.7,ra:4,pr:380},
+ {id:'crinkle',n:'Crinkle Ball',d:'Shiny foil that crinkles when kicked.',fr:.976,bn:.7,ra:3,pr:220},
+ {id:'pong',n:'Ping-Pong Ball',d:'Small and bouncy: flies off the walls.',fr:.978,bn:.92,ra:5,pr:600}];
+const RAR=[['Starter','#c9c3b3'],['Common','#9be15d'],['Uncommon','#4fc3f7'],['Rare','#b388ff'],['Epic','#ff8a1f'],['Legendary','#ffcf3a']];
+const owns=id=>id==='yarn'||(S.owned||[]).includes(id);
+let TOYO=null;const TOY=()=>(TOYO&&TOYS.find(x=>x.id===TOYO))||TOYS.find(x=>x.id===S.toy&&owns(x.id))||TOYS[0];
 function yarn(b){c.save();c.translate(b.x,b.y);c.scale(1.2,1.2);const id=TOY().id,sp=hyp(b.vx,b.vy),a=sp>.3?Math.atan2(b.vy,b.vx):(b.rot||0)*.2;
  c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(2.5,4.5,id==='pong'?6:8,id==='pong'?4:5,0,0,7);c.fill();
  if(id==='yarn'){if(sp>.8){c.strokeStyle='#ff9fc2';c.lineWidth=1.6;c.beginPath();c.moveTo(0,0);
@@ -692,13 +697,26 @@ $('#cancelT').onclick=closeBuilder;$('#buildBtn').onclick=openBuilder;
 
 
 /* ---------- toy locker ---------- */
-function drawToyIcon(cv2,id,rot){const x=cv2.getContext('2d'),prev=c,ps=S.toy;c=x;S.toy=id;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv2.width,cv2.height);const k=cv2.width/40;x.setTransform(k,0,0,k,cv2.width/2,cv2.height/2);
- yarn({x:0,y:-1,vx:id==='mouse'||id==='feather'?1:0,vy:0,rot});c=prev;S.toy=ps}
+function drawToyIcon(cv2,id,rot){const x=cv2.getContext('2d'),prev=c;c=x;TOYO=id;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv2.width,cv2.height);const k=cv2.width/40;x.setTransform(k,0,0,k,cv2.width/2,cv2.height/2);
+ yarn({x:0,y:-1,vx:id==='mouse'||id==='feather'?1:0,vy:0,rot});c=prev;TOYO=null}
 function renderLocker(){$('#toyName').textContent=TOY().n;drawToyIcon($('#toyIcon'),TOY().id,.6);
- $('#toys').innerHTML=TOYS.map(t=>`<button class="toy" data-t="${t.id}" aria-pressed="${S.toy===t.id}"><canvas width="112" height="112"></canvas><span><b>${t.n}</b><span>${t.d}</span></span></button>`).join('');
+ $('#toys').innerHTML=[...TOYS].sort((a,b)=>a.ra-b.ra).map(t=>{const o=owns(t.id),R0=RAR[t.ra];return `<button class="toy${o?'':' lock'}" data-t="${t.id}" aria-pressed="${TOY().id===t.id}"><canvas width="112" height="112"></canvas><span><b>${o?'':'🔒 '}${t.n}</b><span class="rar" style="background:${R0[1]}">${R0[0]}</span><span>${o?t.d:`${t.pr} fish treats in the Ball shop`}</span></span></button>`}).join('');
  $('#toys').querySelectorAll('.toy').forEach(b=>drawToyIcon(b.querySelector('canvas'),b.dataset.t,.6))}
 $('#lockerBtn').onclick=()=>{const o=!$('#drawer').classList.contains('open');$('#drawer').classList.toggle('open',o);$('#lockerBtn').setAttribute('aria-expanded',o);$('#lockHd').textContent=o?'Close drawer':'Open drawer'};
-$('#toys').onclick=e=>{const b=e.target.closest('.toy');if(!b)return;S.toy=b.dataset.t;save();renderLocker();toySnd(10)};
+$('#toys').onclick=e=>{const b=e.target.closest('.toy');if(!b)return;if(!owns(b.dataset.t)){shopSure=null;show('shop');renderShop();return}S.toy=b.dataset.t;save();renderLocker();toySnd(10)};
+let shopSure=null;
+function renderShop(msg){const R=$('#shop');updTreats();
+ R.innerHTML=`<h2>Ball shop</h2><p class="note">Spend your fish treats on new balls. The Yarn Ball is your starter. The rarer the ball, the more it costs. You have <b>${S.treats}</b> fish treats. Win matches to earn more.</p>
+ <p class="status" id="shopMsg" role="status">${msg||''}</p><div class="shopg">${[...TOYS].sort((a,b)=>a.ra-b.ra).map(t=>{const o=owns(t.id),R0=RAR[t.ra],on=TOY().id===t.id,can=S.treats>=t.pr;
+  const btn=on?`<button class="buy on" disabled>Playing ✓</button>`:o?`<button class="buy own" data-use="${t.id}">Play with it</button>`:shopSure===t.id?`<button class="buy sure" data-buy="${t.id}">Tap again to buy</button>`:`<button class="buy" data-buy="${t.id}" ${can?'':'disabled'}>${can?'Buy':'Need'} · ${t.pr} 🐟</button>`;
+  return `<div class="sc r${t.ra}"><canvas width="192" height="192" data-ic="${t.id}"></canvas><span class="rar" style="background:${R0[1]}">${R0[0]}</span><div><h3>${t.n}</h3><p>${t.d}</p></div>${btn}</div>`}).join('')}</div>
+ <div class="row" style="justify-content:flex-start;margin-top:14px"><button class="big alt" id="shopBack">Back to menu</button></div>`;
+ R.querySelectorAll('canvas[data-ic]').forEach(cv2=>drawToyIcon(cv2,cv2.dataset.ic,.6))}
+$('#shop').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.id==='shopBack'){shopSure=null;show('menu');renderLocker();return}
+ if(b.dataset.use){S.toy=b.dataset.use;save();toySnd(10);renderLocker();renderShop(`Now playing with the ${TOY().n}.`);return}
+ const id=b.dataset.buy;if(!id)return;const t=TOYS.find(x=>x.id===id);if(shopSure!==id){shopSure=id;renderShop();return}
+ shopSure=null;if(S.treats<t.pr||owns(id)){renderShop();return}S.treats-=t.pr;S.owned=[...new Set([...(S.owned||['yarn']),id])];S.toy=id;save();updTreats();renderLocker();
+ tone(660,990,.12,'triangle',.08);tone(990,1320,.16,'triangle',.07,.1);renderShop(`You bought the ${t.n}! ${RAR[t.ra][0]} ball unlocked and ready to play.`)};
 
 let last=performance.now();
 function loop(t){const dt=Math.min(3,(t-last)/16.667);last=t;readInput();
@@ -726,7 +744,7 @@ function updTreats(){$('#treats').innerHTML=`<svg width="20" height="14" viewBox
 function gain(stat,q){return stat>=99?0:stat<70?q:stat<90?Math.max(1,q-1):(q>=2?1:0)}
 function tickEnergy(){const t=S.star;if(!t)return;const now=Date.now(),g=Math.floor((now-t.eTime)/30000);if(g>0){t.energy=Math.min(100,t.energy+g);t.eTime+=g*30000;if(t.energy>=100)t.eTime=now;save()}}
 function addXp(n){const t=S.star,old=t.lvl;t.xp+=n;t.lvl=1+Math.floor(t.xp/100);if(t.lvl>old){t.pts+=t.lvl-old;return ` Level up! You're level ${t.lvl}: +${t.lvl-old} skill point.`}return ''}
-function show(id){for(const x of ['menu','builder','star','train','saves'])$('#'+x).classList.toggle('off',x!==id);scrollTo(0,0);if(id==='menu')renderMenu()}
+function show(id){for(const x of ['menu','builder','star','train','saves','shop'])$('#'+x).classList.toggle('off',x!==id);scrollTo(0,0);if(id==='menu')renderMenu()}
 /* training mini-game */
 let TG=null;
 function miniGame(title,sub,cb){TG={pos:0,dir:1,cb,done:false};$('#tgT').textContent=title;$('#tgS').textContent=sub;$('#tgR').textContent='';$('#tgGo').textContent='Go!';$('#ovTrain').classList.add('on');$('#tgGo').focus()}
@@ -800,7 +818,7 @@ $('#loadCode').onclick=()=>{try{const v=$('#codeIn').value.trim().replace(/^CATB
 let wipeArm=0;$('#wipe').onclick=()=>{if(Date.now()-wipeArm>4000){wipeArm=Date.now();$('#saveMsg').textContent='Press Start over again within 4 seconds to erase everything.';return}
  for(const k of Object.keys(S))delete S[k];Object.assign(S,mkS({}));applyBoosts();save();updTreats();updMute();renderLocker();renderSaves();$('#saveMsg').textContent='Everything was reset.'};
 $('#savesBack').onclick=()=>show('menu');
-$('#goStar').onclick=()=>{sd=null;show('star');renderStar()};$('#goTrain').onclick=()=>{show('train');renderTrain()};$('#goSave').onclick=()=>{show('saves');renderSaves()};
+$('#goStar').onclick=()=>{sd=null;show('star');renderStar()};$('#goTrain').onclick=()=>{show('train');renderTrain()};$('#goSave').onclick=()=>{show('saves');renderSaves()};$('#goShop').onclick=()=>{shopSure=null;show('shop');renderShop()};
 setInterval(()=>{if(S.star&&!$('#star').classList.contains('off')&&!sd&&!TG){const e=S.star.energy;tickEnergy();if(S.star.energy!==e)renderStar()}},5000);
 
 applyBoosts();updTreats();updMute();renderMenu();renderLocker();requestAnimationFrame(loop);
