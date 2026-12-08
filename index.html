@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="build" content="20261208092846">
+<meta name="build" content="20261208093502">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -425,7 +425,7 @@ function update(dt){const b=G.ball;
  G.drib-=dt;G.dribCd-=dt;
  let c0=nearest(0,b);if(c0===ctrl)c0=null;const c1=nearest(1,b),c2=b.x>W*.45?nearest(1,b,c1):null,ch=[c0,c1,c2];
  if(G.fights)G.fights=G.fights.filter(f=>{f.t-=dt;if(f.t%16<dt){const w=['POW!','BAM!','💥','⭐','💢','WHAP!'][Math.floor(R()*6)];G.fx.push({x:f.x+(R()-.5)*70,y:f.y-20-R()*25,txt:w,col:R()<.5?'#ffd84a':'#fff',t:30,t0:30})}return f.t>0});
- for(const p of G.P){p.cool-=dt;p.tackle-=dt;p.spCd-=dt;p.zoom-=dt;p.dizzy-=dt;p.pounce-=dt;p.wall-=dt;p.save-=dt;p.magnet-=dt;p.phase+=dt*hyp(p.vx,p.vy)*.13;if(p.tackle>0&&!(p.pounce>0))p.hop=Math.sin(cl(1-p.tackle/14,0,1)*Math.PI)*.55;else if(p.hop)p.hop=0;if(p.brawl>0){p.brawl-=dt;p.vx=p.vy=0;if(p.brawl<=0)unBrawl(p)}else if(p.dizzy>0)steer(p,0,0,dt,.15);else if(p===ctrl)human(p,dt);else ai(p,dt,ch)}
+ for(const p of G.P){p.cool-=dt;p.tackle-=dt;p.spCd-=dt;p.zoom-=dt;p.dizzy-=dt;p.pounce-=dt;p.wall-=dt;p.save-=dt;p.magnet-=dt;p.phase+=dt*hyp(p.vx,p.vy)*.13;if(p.tackle>0&&!(p.pounce>0))p.hop=Math.sin(cl(1-p.tackle/18,0,1)*Math.PI)*.7;else if(p.hop)p.hop=0;if(p.brawl>0){p.brawl-=dt;p.vx=p.vy=0;if(p.brawl<=0)unBrawl(p)}else if(p.dizzy>0)steer(p,0,0,dt,.15);else if(p===ctrl)human(p,dt);else ai(p,dt,ch)}
  move(dt);ballStep(dt);rec();
  inp.pass=inp.sw=inp.rel=inp.down=inp.drib=inp.sp=false}
 function move(dt){for(const p of G.P){if(p.tackle>0){p.vx*=Math.pow(.95,dt);p.vy*=Math.pow(.95,dt)}
@@ -439,7 +439,7 @@ function human(p,dt){if(inp.sp&&p.spCd<=0)special(p,true);else if(inp.sp)fxText(
   if(inp.shoot)G.charge=Math.min(1,G.charge+dt/45);
   if(inp.rel&&G.charge>0){shoot(p,G.charge,CY+(Math.abs(my)>.2?Math.sign(my)*72:(R()-.5)*40)+(R()-.5)*(G.charge>.92?80:18)*(1-.4*p.st.sho));G.charge=0}
   else if(inp.pass&&!pass(p,true))kick(p,p.x+Math.cos(p.dir)*200,p.y+Math.sin(p.dir)*200,9)}
- else{G.charge=0;if((inp.pass||inp.down)&&p.tackle<=-20){p.tackle=14;const a=dst(p,b)<90?Math.atan2(b.y-p.y,b.x-p.x):p.dir;p.vx=Math.cos(a)*6.8;p.vy=Math.sin(a)*6.8;p.dir=a;snd('swipe')}}}
+ else{G.charge=0;if((inp.pass||inp.down)&&p.tackle<=-20){p.tackle=18;const o=b.owner,tx=b.x+(o?o.vx*9:0),ty=b.y+(o?o.vy*9:0),a=dst(p,b)<130?Math.atan2(ty-p.y,tx-p.x):p.dir;p.vx=Math.cos(a)*9;p.vy=Math.sin(a)*9;p.dir=a;snd('swipe')}}}
 function laneOpen(p,tx,ty){let f=1e9;for(const o of G.P)if(o.team!==p.team){const q={x:o.x+o.vx*6,y:o.y+o.vy*6};f=Math.min(f,segD(q,p,{x:tx,y:ty}))}return f}
 function smartDir(p,dx,opp){const gA=Math.atan2(CY-p.y,opp-p.x);let best=gA,bs=-1e9,bf=0;
  for(let k=-9;k<=9;k++){const a=gA+k*Math.PI/20;if(Math.cos(a)*dx<-.15)continue;const ex=p.x+Math.cos(a)*110,ey=p.y+Math.sin(a)*110;
@@ -475,7 +475,7 @@ function ai(p,dt,ch){const b=G.ball,side=p.team,dx=side?-1:1,own=side?PR:PL,opp=
  goTo(p,cl(tx,PL+30,PR-30),cl(ty,PT+30,PB-30),sp,dt)}
 function ballStep(dt){const b=G.ball,d=G.d;
  if(b.owner){const o=b.owner,safe=(o===ctrl&&G.drib>0)||o.zoom>0;b.x=o.x+Math.cos(o.dir)*28;b.y=o.y+Math.sin(o.dir)*28;b.vx=o.vx;b.vy=o.vy;const hb={x:o.x+Math.cos(o.dir)*21,y:o.y+Math.sin(o.dir)*21};
-  for(const q of G.P){if(safe||q.team===o.team||q.cool>0||q.brawl>0||dst(q,hb)>24)continue;if(q.tackle>0&&!(q.pounce>0)&&q.role!=='gk'&&o.role!=='gk'){brawl(q,o);break}
+  for(const q of G.P){if(safe||q.team===o.team||q.cool>0||q.brawl>0||dst(q,hb)>(q.tackle>0&&!(q.pounce>0)?36:24))continue;if(q.tackle>0&&!(q.pounce>0)&&q.role!=='gk'&&o.role!=='gk'){brawl(q,o);break}
    let ch=q.tackle>0?(Math.cos(Math.atan2(q.y-o.y,q.x-o.x)-o.dir)>.3?.5:.18)*(q.team?1:1.1-G.d.spd*.35):q===ctrl?0:(q.team?d.steal:.016)*dt;if(q.role==='gk')ch=(q.team?d.save:.6)*.2*dt;if(o.role==='gk')ch=q.tackle>0?.2:0;
    if(q.pounce>0||R()<ch*(1+.5*q.st.def)*(1-.45*o.st.dri)*(q.wall>0?2:1)){q.pounce=0;take(q);o.cool=40;o.vx*=.2;o.vy*=.2;snd('steal');break}else if(q.tackle>0){q.tackle=0;q.cool=30;q.vx*=.2;q.vy*=.2}}}
  else{b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.curveT>0){b.curveT-=dt;b.vy+=b.ay*dt}else{const f=Math.pow(TOY().fr,dt);b.vx*=f;b.vy*=f}
