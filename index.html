@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="build" content="20261208091937">
+<meta name="build" content="20261208092031">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -648,7 +648,7 @@ const RAR=[['Starter','#c9c3b3'],['Common','#9be15d'],['Uncommon','#4fc3f7'],['R
 const owns=id=>id==='yarn'||(S.owned||[]).includes(id);
 let TOYO=null;const TOY=()=>(TOYO&&TOYS.find(x=>x.id===TOYO))||TOYS.find(x=>x.id===S.toy&&owns(x.id))||TOYS[0];
 function yarn(b){c.save();c.translate(b.x,b.y);c.scale(1.2,1.2);const id=TOY().id,sp=hyp(b.vx,b.vy),a=sp>.3?Math.atan2(b.vy,b.vx):(b.rot||0)*.2;
- c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(2.5,4.5,id==='pong'?6:8,id==='pong'?4:5,0,0,7);c.fill();if(b.owner&&state!=='pens'){c.shadowColor='rgba(255,255,255,.95)';c.shadowBlur=16}
+ const lift=b.owner&&state!=='pens';c.fillStyle=lift?'rgba(0,0,0,.4)':'rgba(0,0,0,.28)';c.beginPath();c.ellipse(lift?3.5:2.5,lift?6:4.5,id==='pong'?6:8,id==='pong'?4:5,0,0,7);c.fill();if(lift)c.translate(-.5,-2.5);
  if(id==='yarn'){if(sp>.8){c.strokeStyle='#ff9fc2';c.lineWidth=1.6;c.beginPath();c.moveTo(0,0);
    for(let i=1;i<=6;i++){const r=i*3.2,wv=Math.sin(b.rot*3+i)*3;c.lineTo(-Math.cos(a)*r-Math.sin(a)*wv,-Math.sin(a)*r+Math.cos(a)*wv)}c.stroke()}
   c.rotate(b.rot);c.fillStyle='#ff7fae';c.beginPath();c.arc(0,0,7.5,0,7);c.fill();c.strokeStyle='#d94a83';c.lineWidth=1.3;
