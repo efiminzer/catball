@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="build" content="20261208093502">
+<meta name="build" content="20261208200109">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -731,6 +731,9 @@ function drawScene(t){const cw=cv.clientWidth,chh=cv.clientHeight;if(!G||!cw)ret
  if(ctrl&&state!=='ft'&&state!=='goal'){const r=cl(1-ctrl.spCd/600,0,1),tch=document.documentElement.classList.contains('touch'),x=10,y=tch?10:chh-44,w=Math.min(250,cw-20);
   c.fillStyle='rgba(7,23,15,.78)';c.beginPath();c.roundRect(x,y,w,34,10);c.fill();c.fillStyle=r>=1?'#ff5d93':'rgba(255,93,147,.35)';c.beginPath();c.roundRect(x+3,y+3,(w-6)*r,28,8);c.fill();
   c.font='800 13px Nunito,sans-serif';c.textAlign='left';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(`${tch?'':'[G] '}${ctrl.sp.n}${r>=1?' · ready!':''}`,x+12,y+17)}
+ {const tk=(state==='play'||state==='pause')&&ctrl&&G.ball.owner!==ctrl,lab=tk?'Tackle':'Pass',bp=document.getElementById('bPass');if(bp&&bp.textContent!==lab){bp.textContent=lab;bp.style.background=tk?'rgba(255,128,40,.92)':''}
+  if(gpId&&ctrl&&(state==='play'||state==='pause')){c.font='800 14px Nunito,sans-serif';const tw=c.measureText(lab).width,w=tw+52,x=cw-w-10,y=chh-44;c.fillStyle='rgba(7,23,15,.78)';c.beginPath();c.roundRect(x,y,w,34,17);c.fill();
+   c.fillStyle='#3ec46d';c.beginPath();c.arc(x+18,y+17,11,0,7);c.fill();c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';c.fillText('A',x+18,y+17.5);c.textAlign='left';c.fillStyle=tk?'#ffa25a':'#fff';c.fillText(lab,x+36,y+17.5)}}
  if(K)cutOverlay(t,cw,chh);
  if(G.fadeIn>0){c.fillStyle=`rgba(0,0,0,${G.fadeIn/24})`;c.fillRect(0,0,cw,chh);G.fadeIn-=1}
  const m=Math.min(90,Math.floor(G.time/G.len*90))+"'";if(m!==G.clk){G.clk=m;$('#clk').textContent=m}}
