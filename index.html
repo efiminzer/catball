@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="build" content="20261208092031">
+<meta name="build" content="20261208092114">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -455,8 +455,8 @@ function ai(p,dt,ch){const b=G.ball,side=p.team,dx=side?-1:1,own=side?PR:PL,opp=
  else{tx=p.hx-dx*40+(b.x-W/2)*.45;ty=p.hy+(b.y-CY)*.4}
  goTo(p,cl(tx,PL+30,PR-30),cl(ty,PT+30,PB-30),sp,dt)}
 function ballStep(dt){const b=G.ball,d=G.d;
- if(b.owner){const o=b.owner,safe=(o===ctrl&&G.drib>0)||o.zoom>0;b.x=o.x+Math.cos(o.dir)*21;b.y=o.y+Math.sin(o.dir)*21;b.vx=o.vx;b.vy=o.vy;
-  for(const q of G.P){if(safe||q.team===o.team||q.cool>0||dst(q,b)>24)continue;
+ if(b.owner){const o=b.owner,safe=(o===ctrl&&G.drib>0)||o.zoom>0;b.x=o.x+Math.cos(o.dir)*28;b.y=o.y+Math.sin(o.dir)*28;b.vx=o.vx;b.vy=o.vy;const hb={x:o.x+Math.cos(o.dir)*21,y:o.y+Math.sin(o.dir)*21};
+  for(const q of G.P){if(safe||q.team===o.team||q.cool>0||dst(q,hb)>24)continue;
    let ch=q.tackle>0?(Math.cos(Math.atan2(q.y-o.y,q.x-o.x)-o.dir)>.3?.5:.18)*(q.team?1:1.1-G.d.spd*.35):q===ctrl?0:(q.team?d.steal:.016)*dt;if(q.role==='gk')ch=(q.team?d.save:.6)*.2*dt;if(o.role==='gk')ch=q.tackle>0?.2:0;
    if(q.pounce>0||R()<ch*(1+.5*q.st.def)*(1-.45*o.st.dri)*(q.wall>0?2:1)){q.pounce=0;take(q);o.cool=40;o.vx*=.2;o.vy*=.2;snd('steal');break}else if(q.tackle>0){q.tackle=0;q.cool=30;q.vx*=.2;q.vy*=.2}}}
  else{b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.curveT>0){b.curveT-=dt;b.vy+=b.ay*dt}else{const f=Math.pow(TOY().fr,dt);b.vx*=f;b.vy*=f}
@@ -648,7 +648,7 @@ const RAR=[['Starter','#c9c3b3'],['Common','#9be15d'],['Uncommon','#4fc3f7'],['R
 const owns=id=>id==='yarn'||(S.owned||[]).includes(id);
 let TOYO=null;const TOY=()=>(TOYO&&TOYS.find(x=>x.id===TOYO))||TOYS.find(x=>x.id===S.toy&&owns(x.id))||TOYS[0];
 function yarn(b){c.save();c.translate(b.x,b.y);c.scale(1.2,1.2);const id=TOY().id,sp=hyp(b.vx,b.vy),a=sp>.3?Math.atan2(b.vy,b.vx):(b.rot||0)*.2;
- const lift=b.owner&&state!=='pens';c.fillStyle=lift?'rgba(0,0,0,.4)':'rgba(0,0,0,.28)';c.beginPath();c.ellipse(lift?3.5:2.5,lift?6:4.5,id==='pong'?6:8,id==='pong'?4:5,0,0,7);c.fill();if(lift)c.translate(-.5,-2.5);
+ c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(2.5,4.5,id==='pong'?6:8,id==='pong'?4:5,0,0,7);c.fill();
  if(id==='yarn'){if(sp>.8){c.strokeStyle='#ff9fc2';c.lineWidth=1.6;c.beginPath();c.moveTo(0,0);
    for(let i=1;i<=6;i++){const r=i*3.2,wv=Math.sin(b.rot*3+i)*3;c.lineTo(-Math.cos(a)*r-Math.sin(a)*wv,-Math.sin(a)*r+Math.cos(a)*wv)}c.stroke()}
   c.rotate(b.rot);c.fillStyle='#ff7fae';c.beginPath();c.arc(0,0,7.5,0,7);c.fill();c.strokeStyle='#d94a83';c.lineWidth=1.3;
