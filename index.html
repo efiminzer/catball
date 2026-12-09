@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="build" content="20261209171613">
+<meta name="build" content="20261209172139">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -330,7 +330,10 @@ $('#ovReady').addEventListener('pointerdown',e=>{if(e.target.closest('#rdyGo')){
 function updMute(){$('#mute').textContent=S.muted?'Sound off':'Sound on';$('#crowdBtn').textContent=S.crowd?'Crowd on':'Crowd off';if(S.muted||!S.crowd)stopCrowd();else if(state==='play'||state==='goal'||state==='ready')startCrowd()}
 
 /* ---------- match setup ---------- */
-function mkTeam(ti,side){const T=TM(ti);
+const numOk=v=>{const n=+v;return v!==''&&Number.isInteger(n)&&n>=1&&n<=99?n:0};
+function numFix(a){const s=a.find(p=>p.cid===99),n=S.star&&numOk(S.star.num);if(s&&n){const o=a.find(p=>p!==s&&p.num===n);if(o)o.num=s.num;s.num=n;s.t=Object.assign({},s.t,{jn:1})}return a}
+function mkTeam(ti,side){return numFix(mkTeam0(ti,side))}
+function mkTeam0(ti,side){const T=TM(ti);
  return [['gk',PL+24,CY],['def',300,240],['def',300,510],['fwd',520,290],['fwd',520,460]].map(([role,x,y],i)=>{const hx=side?W-x:x;
   return {team:side,role,hx,hy:y,x:hx,y,vx:0,vy:0,dir:side?Math.PI:0,cool:0,tackle:-30,think:0,touch:-1,hold:0,phase:R()*6,num:[1,4,5,9,10][i],cid:T.squad[i].id,name:T.squad[i].name,sp:T.squad[i].sp,spCd:300,zoom:0,dizzy:0,pounce:0,wall:0,save:0,magnet:0,t:Object.assign({kit:T.kit,trim:T.trim,jp:T.jp||'',jn:T.jn||0},T.squad[i].look),st:stv(T.squad[i])}})}
 function newMatch(){G={P:[...mkTeam(S.team,0),...(NET.on?netTeam():mkTeam(S.opp,1))],score:[0,0],time:0,len:fixMins()*60,d:NET.on?NETD:DIFF[S.diff],ball:{x:W/2,y:CY,vx:0,vy:0,owner:null,kid:0,last:null,rot:0},celeb:0,msg:'',sing:0,singTeam:0,chantT:360,sc:1,cam:{x:0,y:0,init:false},stamina:1,charge:0,drib:0,dribCd:0,switchT:0,shake:0,clk:''};
@@ -850,12 +853,12 @@ function jPat(T,p,t){const K=T.kit,M=T.trim,id=T.jp||'stripe',X=-17,Y=-12,WW=32,
  case 'gold':{const g=c.createLinearGradient(X,Y,X+WW,Y+HH);g.addColorStop(0,'#8a6200');g.addColorStop(.45,'#ffd84a');g.addColorStop(.55,'#fff2a8');g.addColorStop(1,'#b8860b');RF(X,Y,WW,HH,g);c.save();c.rotate(.5);c.globalAlpha=A*.55;RF(((t*.03+ph*9)%60)-30,-20,4,40,'#fff');c.globalAlpha=A;c.restore();spark(-8,-4,Math.max(0,Math.sin(t*.005+ph)));spark(2,5,Math.max(0,Math.sin(t*.005+ph+2.5)));break}
  case 'aurora':{const z=t*.002+ph,g=c.createLinearGradient(X,0,X+WW,0);g.addColorStop(0,`hsl(${150+40*Math.sin(z)},90%,45%)`);g.addColorStop(.5,`hsl(${200+50*Math.sin(z+1.5)},90%,50%)`);g.addColorStop(1,`hsl(${280+30*Math.sin(z+3)},85%,55%)`);RF(X,Y,WW,HH,g);for(let k=0;k<3;k++)spark(-11+k*7,(k%2?4:-4),Math.max(0,Math.sin(t*.006+k*2.1+ph)));break}
  default:RF(-4,-12,4,24,M)}
- if(T.jn&&p.num){c.save();c.translate(-4,0);c.rotate(-((p.dir||0)+(p.spin||0)));if(G&&G.rot&&!JPV)c.rotate(Math.PI/2);c.font='900 9.5px Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=2.6;c.strokeStyle=spc?'rgba(0,0,0,.75)':K;c.strokeText(p.num,0,.5);c.fillStyle=spc?'#fff':(id==='plain'||id==='stripe'||id==='fishb'?M:(lightKit(K)?'#1c1c1c':'#ffffff'));c.fillText(p.num,0,.5);c.restore()}}
+ if(T.jn&&p.num){c.save();c.translate(-4,0);c.rotate(Math.PI/2);c.font='900 9.5px Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=2.6;c.strokeStyle=spc?'rgba(0,0,0,.75)':K;c.strokeText(p.num,0,.5);c.fillStyle=spc?'#fff':(id==='plain'||id==='stripe'||id==='fishb'?M:(lightKit(K)?'#1c1c1c':'#ffffff'));c.fillText(p.num,0,.5);c.restore()}}
 function jerDef(){if(!S.jer){const T=TM(S.team);S.jer={on:false,kit:T.kit,trim:T.trim,pat:'stripe',num:1}}if(!ownsJ(S.jer.pat))S.jer.pat='stripe';return S.jer}
 function jerT(J,id){const T=TM(S.team),sq=T.squad[3]||T.squad[0];return Object.assign({},sq.look,{kit:J.kit,trim:J.trim,jp:id||J.pat,jn:J.num?1:0})}
 function drawJer(cv,T,t,big){const x=cv.getContext('2d'),prev=c;c=x;JPV=1;try{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);
  if(big){const k=cv.width/62;x.setTransform(k,0,0,k,cv.width/2,cv.height/2);cat({x:0,y:8,vx:0,vy:0,dir:-Math.PI/2,phase:0,num:9,t:T,hop:0,spin:0,slide:0,brawl:0},t)}
- else{const k=cv.width/34;x.setTransform(k,0,0,k,cv.width/2,cv.height/2);x.beginPath();x.ellipse(-1,0,13.5,10.5,0,0,7);x.fillStyle=T.kit;x.fill();x.save();x.clip();jPat(T,{num:9,dir:0},t);x.restore();x.lineWidth=.8;x.strokeStyle='rgba(0,0,0,.35)';x.stroke()}}finally{c=prev;JPV=0}}
+ else{const k=cv.width/34;x.setTransform(k,0,0,k,cv.width/2,cv.height/2);x.rotate(-Math.PI/2);x.beginPath();x.ellipse(-1,0,13.5,10.5,0,0,7);x.fillStyle=T.kit;x.fill();x.save();x.clip();jPat(T,{num:9,dir:0},t);x.restore();x.lineWidth=.8;x.strokeStyle='rgba(0,0,0,.35)';x.stroke()}}finally{c=prev;JPV=0}}
 function jerAnim(t){const sc=['jersey','shop'].map(i=>$('#'+i)).find(e=>e&&!e.classList.contains('off'));if(!sc)return;const J=jerDef();sc.querySelectorAll('canvas[data-jp]').forEach(cv=>drawJer(cv,jerT(J,cv.dataset.jp||J.pat),t,!!cv.dataset.big))}
 function renderJersey(msg){const J=jerDef(),R0=$('#jersey'),cur=JP.find(x=>x.id===J.pat);updTreats();
  const sw=(k,v)=>JCOLS.map(col=>`<button class="kitb" data-${k}="${col}" style="background:${col}" aria-label="Colour ${col}" aria-pressed="${J[k].toLowerCase()===col}"></button>`).join('')+`<label class="cpick" title="Any colour">🎨<input type="color" data-cp="${k}" value="${J[k]}" aria-label="Pick any colour"></label>`;
@@ -932,9 +935,9 @@ function cleanMeta(m){m=m||{};return {n:String(m.n||'Rivals').slice(0,28),kit:co
 function cleanCat(o){o=o||{};const sp=o.sp||{},st=o.st||{},t=o.t||{},tt={},s2={};
  for(const k in t){const v=t[k];if(typeof v==='string')tt[k]=v.slice(0,40);else if(typeof v==='number')tt[k]=cl(v,0,9)}if('sz' in tt)tt.sz=cl(+tt.sz||1,.8,1.25);
  for(const k in st)s2[k]=cl(+st[k]||0,0,1.2);
- return {cid:+o.cid|0,name:String(o.name||'Cat').slice(0,24),sp:{n:String(sp.n||'Special').slice(0,30),type:SPT.includes(sp.type)?sp.type:'rocket'},t:tt,st:s2}}
-function netTeam(){return mkTeam(S.team,1).map((p,i)=>{const o=cleanCat(NET.oppCats[i]);return Object.assign(p,{cid:o.cid===99?199:o.cid,ocid:o.cid,name:NET.mode==='quick'&&o.cid===99?'Rival star':o.name,sp:o.sp,t:NET.oppAlt?Object.assign({},o.t,{kit:NET.opp.kit,trim:NET.opp.trim,jp:'stripe'}):o.t,st:o.st})})}
-function hiMsg(){const T=TM(S.team);return {t:'hi',v:1,meta:{n:T.n,kit:T.kit,trim:T.trim,fur:T.fur},cats:mkTeam(S.team,0).map(p=>({cid:p.cid,name:p.name,sp:p.sp,t:p.t,st:p.st}))}}
+ return {cid:+o.cid|0,num:numOk(o.num),name:String(o.name||'Cat').slice(0,24),sp:{n:String(sp.n||'Special').slice(0,30),type:SPT.includes(sp.type)?sp.type:'rocket'},t:tt,st:s2}}
+function netTeam(){return mkTeam(S.team,1).map((p,i)=>{const o=cleanCat(NET.oppCats[i]);return Object.assign(p,{num:o.num||p.num,cid:o.cid===99?199:o.cid,ocid:o.cid,name:NET.mode==='quick'&&o.cid===99?'Rival star':o.name,sp:o.sp,t:NET.oppAlt?Object.assign({},o.t,{kit:NET.opp.kit,trim:NET.opp.trim,jp:'stripe'}):o.t,st:o.st})})}
+function hiMsg(){const T=TM(S.team);return {t:'hi',v:1,meta:{n:T.n,kit:T.kit,trim:T.trim,fur:T.fur},cats:mkTeam(S.team,0).map(p=>({cid:p.cid,num:p.num,name:p.name,sp:p.sp,t:p.t,st:p.st}))}}
 function wire(cn,g){const mine=()=>g===NET.gen&&NET.conn===cn;ndb('link '+String(cn.peer||'').replace(NPFX,''));cn.on('open',()=>ndb('link open'));cn.on('close',()=>ndb('link closed'));cn.on('error',e=>ndb('link error: '+(e&&e.type||e)));const pcw=()=>{const pc=cn.peerConnection;if(!pc){setTimeout(pcw,200);return}pc.addEventListener('iceconnectionstatechange',()=>{ndb('net '+pc.iceConnectionState);if(pc.iceConnectionState==='connected')pc.getStats().then(st=>{let pair=null;st.forEach(r=>{if(r.type==='transport'&&r.selectedCandidatePairId)pair=st.get(r.selectedCandidatePairId)});if(!pair)st.forEach(r=>{if(r.type==='candidate-pair'&&r.nominated&&r.state==='succeeded')pair=r});const lc=pair&&st.get(pair.localCandidateId);NET.via=lc&&lc.candidateType==='relay'?'relay':'direct';ndb('via '+NET.via)}).catch(()=>{})})};pcw();cn.on('data',d=>{if(mine())try{netData(d)}catch(e){console.error(e)}});const lost=()=>{if(!mine())return;if(!NET.on&&NET.jslot)netQuickNext(NET.jslot);else netLost()};cn.on('close',lost);cn.on('error',lost)}
 function netLost(){if(NET.on){netReset();goMenu();padToast('Your opponent left the game')}else if($('#ovNet').classList.contains('on')){const m=NET.mode;netReset();$('#netPick').hidden=false;$('#netCodeBox').hidden=true;netMsg(m==='quick'?'Lost the connection. Try Quick match again.':'Lost the connection. Try again.')}}
 function openNet(){NDBG.length=0;ndbT=0;$('#netDbg').textContent='';netReset();$('#netPick').hidden=false;$('#netCodeBox').hidden=true;netMsg('');$('#ovNet').classList.add('on')}
@@ -1218,6 +1221,7 @@ function renderStar(){const box=$('#star');tickEnergy();
   box.innerHTML=`<h2>${sd.edit?'Change your star cat\'s look':'Create your star cat'}</h2><p class="note">${sd.edit?'Stats and level stay the same.':'Your own cat. Feed it, train it and level it up, then put it in your team.'}</p>
   <div class="sgrid"><div><div class="sprev"><canvas id="starCv"></canvas></div></div><div>
   <label class="lab" for="tName2" style="display:block">Name</label><input id="tName2" maxlength="16" autocomplete="off" placeholder="e.g. Captain Whiskers" value="${esc(sd.name)}" style="width:100%;min-height:44px;font:700 16px Nunito,sans-serif;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:transparent;color:var(--ink)">
+  <label class="lab" for="sNum" style="display:block">Jersey number</label><div class="minrow"><input id="sNum" type="number" min="1" max="99" inputmode="numeric" placeholder="1–99" value="${sd.num||''}" style="width:96px;min-height:44px;font:800 20px Nunito,sans-serif;text-align:center;border:2px solid var(--pink);border-radius:12px;background:transparent;color:var(--ink)"><span class="minhint" id="sNumH" style="margin:0">Any number from 1 to 99. It shows on the back of the jersey.</span></div>
   <div class="lab">Fur colour</div><div class="opts" id="sFur">${FURS.map((f,i)=>`<button class="kitb" data-f="${i}" style="background:${f}" aria-label="Fur ${i+1}" aria-pressed="${sd.fur===i}"></button>`).join('')}</div>
   <div class="lab">Markings colour</div><div class="opts" id="sFur2">${FURS2.map((f,i)=>`<button class="kitb" data-g="${i}" style="background:${f}" aria-label="Markings ${i+1}" aria-pressed="${sd.fur2===i}"></button>`).join('')}</div>
   <div class="lab">Pattern</div><div class="opts">${chips(PATS,sd.pat,'p',x=>x)}</div>
@@ -1230,14 +1234,15 @@ function renderStar(){const box=$('#star');tickEnergy();
    if(d.f!==undefined)sd.fur=+d.f;else if(d.g!==undefined)sd.fur2=+d.g;else if(d.p!==undefined)sd.pat=+d.p;else if(d.a!==undefined)sd.acc=+d.a;else if(d.e!==undefined)sd.eye=+d.e;else if(d.z!==undefined)sd.sz=+d.z;else if(d.m!==undefined)sd.move=+d.m;
    else if(b.id==='sBack'){const ed=sd.edit;sd=null;ed?renderStar():show('menu');return}
    else if(b.id==='sMake'){const nm=$('#tName2').value.trim();if(!nm){$('#sMsg').textContent='Give your cat a name first.';return}
-    const look={name:nm,fur:FURS[sd.fur],fur2:FURS2[sd.fur2],pat:sd.pat,acc:ACCS[sd.acc][0],eye:EYES[sd.eye],sz:SIZES[sd.sz][0],ui:{fur:sd.fur,fur2:sd.fur2,pat:sd.pat,acc:sd.acc,eye:sd.eye,sz:sd.sz}};
+    const look={name:nm,fur:FURS[sd.fur],fur2:FURS2[sd.fur2],pat:sd.pat,acc:ACCS[sd.acc][0],eye:EYES[sd.eye],sz:SIZES[sd.sz][0],ui:{fur:sd.fur,fur2:sd.fur2,pat:sd.pat,acc:sd.acc,eye:sd.eye,sz:sd.sz},num:numOk(sd.num)||null};
     if(sd.edit)Object.assign(S.star,look);else S.star=Object.assign(look,{move:mv[sd.move],s:[45,45,45,45],xp:0,lvl:1,pts:0,hunger:80,energy:100,eTime:Date.now(),feast:false,inTeam:true});
     sd=null;save();renderStar();return}else return;
-   sd.name=$('#tName2').value;renderStar()};return}
+   sd.name=$('#tName2').value;sd.num=$('#sNum').value;renderStar()};
+  $('#sNum').oninput=e=>{sd.num=e.target.value};return}
  const t=S.star,inLvl=t.xp%100,mins=Math.ceil((100-t.energy)*30/60),tr=t.energy<20?'Too tired to train: rest a bit.':t.hunger<20?'Too hungry to train: feed your cat.':'';
  box.innerHTML=`<h2>${esc(t.name)}</h2><p class="note">Your star cat · Level ${t.lvl} · special move: ${MOVES[t.move]}</p>
  <div class="sgrid"><div><div class="sprev"><canvas id="starCv"></canvas></div><div class="row" style="justify-content:flex-start;margin-top:10px"><button class="big alt" id="sEdit">Change look</button><button class="big alt" id="sBack">Back to menu</button></div>
- <label class="tog"><input type="checkbox" id="sIn" ${t.inTeam?'checked':''}> Play ${esc(t.name)} for the club I pick (replaces its last attacker). For My Evil Cats, put ${esc(t.name)} in a position in the team builder.</label></div><div>
+ <label class="tog"><input type="checkbox" id="sIn" ${t.inTeam?'checked':''}> Play ${esc(t.name)} for the club I pick (replaces its last attacker). For My Evil Cats, put ${esc(t.name)} in a position in the team builder.</label><label class="lab" for="sNumM" style="display:block">Jersey number</label><div class="minrow"><input id="sNumM" type="number" min="1" max="99" inputmode="numeric" placeholder="1–99" value="${t.num||''}" style="width:96px;min-height:44px;font:800 20px Nunito,sans-serif;text-align:center;border:2px solid var(--pink);border-radius:12px;background:transparent;color:var(--ink)"><span class="minhint" id="sNumMH" style="margin:0">Any number from 1 to 99. It shows on the back of the jersey.</span></div></div><div>
  <div class="meter xp"><span>Level ${t.lvl}</span><span class="bar"><i style="width:${inLvl}%"></i></span><span>${inLvl}/100 XP</span></div>
  <div class="meter hu"><span>Hunger</span><span class="bar"><i style="width:${t.hunger}%"></i></span><span>${t.hunger}%</span></div>
  <div class="meter"><span>Energy</span><span class="bar"><i style="width:${t.energy}%"></i></span><span>${t.energy}%</span></div>
@@ -1249,15 +1254,16 @@ function renderStar(){const box=$('#star');tickEnergy();
  <p class="status" id="sMsg">${tr}</p></div></div>`;
  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id==='sBack'){show('menu');return}
-  if(b.id==='sEdit'){sd=Object.assign({name:t.name,move:0,edit:true},t.ui||{fur:0,fur2:0,pat:1,acc:0,eye:0,sz:1});renderStar();return}
+  if(b.id==='sEdit'){sd=Object.assign({name:t.name,num:t.num||'',move:0,edit:true},t.ui||{fur:0,fur2:0,pat:1,acc:0,eye:0,sz:1});renderStar();return}
   if(d.pt!==undefined){t.s[+d.pt]=Math.min(99,t.s[+d.pt]+1);t.pts--;save();renderStar();return}
   if(d.food!==undefined){const f=FOODS[+d.food];S.treats-=f.c;t.hunger=Math.min(100,t.hunger+f.h);if(f.f)t.feast=true;const lv=f.x?addXp(f.x):'';save();updTreats();renderStar();$('#sMsg').textContent=`${esc(t.name)} ate the ${f.n.toLowerCase()}. Yum!${lv}`;snd('trap');return}
   if(d.drill!==undefined){const i=+d.drill;miniGame(DRILLS[i],`${t.name} is training ${STN[i].toLowerCase()}.`,q=>{const g=gain(t.s[i],q);t.s[i]=Math.min(99,t.s[i]+g);t.energy-=20;t.hunger=Math.max(0,t.hunger-10);if(t.energy<100&&t.energy+20>=100)t.eTime=Date.now();const lv=addXp(10);save();renderStar();return `${STN[i]} +${g} (now ${t.s[i]}). +10 XP.${lv}`})}};
- $('#sIn').onchange=e=>{t.inTeam=e.target.checked;save()}}
+ $('#sIn').onchange=e=>{t.inTeam=e.target.checked;save()};
+ $('#sNumM').oninput=e=>{const v=numOk(e.target.value);if(v){t.num=v;save()}$('#sNumMH').textContent=v?`${t.name} wears number ${v}.`:e.target.value===''?'Any number from 1 to 99. It shows on the back of the jersey.':'Pick a whole number from 1 to 99.'}}
 function drawStar(t){const cv2=$('#starCv');if(!cv2||!cv2.clientWidth)return;const dpr=sizeCanvas(cv2),w=cv2.clientWidth,prev=c;c=cv2.getContext('2d');
  c.setTransform(dpr,0,0,dpr,0,0);for(let i=0;i<6;i++){c.fillStyle=i%2?'#2e8c48':'#36a253';c.fillRect(i*w/6,0,w/6+1,w)}
  let L;if(sd){L={fur:FURS[sd.fur],fur2:FURS2[sd.fur2],pat:sd.pat,acc:ACCS[sd.acc][0],eye:EYES[sd.eye],sz:SIZES[sd.sz][0]}}else if(S.star){const x=S.star;L={fur:x.fur,fur2:x.fur2,pat:x.pat,acc:x.acc,eye:x.eye,sz:x.sz}}else{c=prev;return}
- const T=TM(S.team);c.translate(w/2,w/2+10);c.scale(w/120,w/120);cat({x:0,y:0,vx:0,vy:0,dir:-Math.PI/2,phase:t*.01,num:7,t:Object.assign({kit:T.kit,trim:T.trim},L)},t);c=prev}
+ const T=TM(S.team);c.translate(w/2,w/2+10);c.scale(w/120,w/120);const N=numOk(sd?sd.num:S.star.num);cat({x:0,y:0,vx:0,vy:0,dir:-Math.PI/2,phase:t*.01,num:N||7,t:Object.assign({kit:T.kit,trim:T.trim,jp:T.jp,jn:N?1:T.jn},L)},t);c=prev}
 /* training ground */
 function renderTrain(){const T=TM(S.team),sq=T.squad.filter(x=>!x.star);
  $('#train').innerHTML=`<h2>Training ground</h2><p class="note">Train the cats in your current team: ${esc(T.n)}. Each session costs 25 fish treats and adds up to +3. You have ${S.treats} fish treats. Win matches to earn more.</p>
