@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="build" content="20261209174054">
+<meta name="build" content="20261209175603">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -81,7 +81,7 @@ kbd{font:800 12px Nunito,sans-serif;background:var(--panel);border:2px solid var
 .role{font:800 11px Nunito,sans-serif;padding:3px 0;border-radius:6px;background:var(--ink);color:var(--panel);text-align:center}
 .nm{display:flex;gap:9px;align-items:center}.nm b{font-size:14px}
 .fd{width:16px;height:16px;border-radius:50%;flex:none;border:4px solid}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px 8px;font-size:11px;color:var(--muted);margin-top:2px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px 8px;font-size:11px;color:var(--muted);margin-top:2px}
 .st{display:flex;flex-direction:column;gap:2px;white-space:nowrap}.st b{color:var(--ink)}
 .bar{height:5px;border-radius:3px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--pink)}
 .ovr{font:400 19px Bungee,sans-serif;font-variant-numeric:tabular-nums}
@@ -209,7 +209,7 @@ textarea{width:100%;min-height:90px;font:600 13px/1.4 ui-monospace,Menlo,monospa
       <p class="msg" id="bmsg" role="status"></p>
     </div>
     <div>
-      <div class="poolhead"><div class="lab" style="margin:0">All 25 cats</div><label>Sort by <select id="sortBy"><option value="o">Overall</option><option value="0">Speed</option><option value="1">Shooting</option><option value="2">Dribbling</option><option value="3">Defending</option></select></label></div>
+      <div class="poolhead"><div class="lab" style="margin:0">All 25 cats</div><label>Sort by <select id="sortBy"><option value="o">Overall</option><option value="0">Speed</option><option value="1">Shooting</option><option value="2">Dribbling</option><option value="3">Defending</option><option value="4">Passing</option></select></label></div>
       <div class="pool" id="pool"></div>
     </div>
   </div>
@@ -279,11 +279,12 @@ const TEAMS=[
  {n:'Calico Rovers',cats:[['Patchwork Pete',62,35,40,76,'#f3efe6','#d77a2e',2,1.06,''],['Tater Tot',80,46,60,66,'#f0e9da','#c86b26',4,0.88,'collar'],['Chairman Meow',74,55,58,74,'#f6f1e7','#2b2b2b',2,1.08,'crown'],['Fuzz Lightyear',92,68,74,34,'#efe8d8','#d77a2e',4,0.96,'band'],['Waffles',85,74,70,38,'#e9dcc0','#b5651d',1,1.0,'bow']],fur:'#f3efe6',fur2:'#d77a2e',kit:'#1c1c1c',trim:'#ff5d93',eye:'#7bd34a'}];
 
 const SP={"Sir Pounce-a-Lot":{"n":"Nine Lives","type":"save"},"Captain Biscuits":{"n":"Biscuit Pounce","type":"pounce"},"Meatball":{"n":"Meatball Wall","type":"wall"},"Lasagna Larry":{"n":"Lasagna Launcher","type":"rocket"},"Orange Thunder":{"n":"Thunder Zoomies","type":"zoom"},"Lord Snugglebottom":{"n":"Royal Magnet","type":"magnet"},"Bowtie Barry":{"n":"Gentleman's Hiss","type":"hiss"},"Professor Paws":{"n":"Calculated Pounce","type":"pounce"},"Sockington":{"n":"Sock Shuffle","type":"zoom"},"Mr. Fancypants":{"n":"Fancy Banana","type":"curve"},"Princess Yowl":{"n":"Royal Yowl Save","type":"save"},"Noodle Supreme":{"n":"Noodle Lasso","type":"pounce"},"Duchess Fluffbutt":{"n":"Fluffbutt Fortress","type":"wall"},"Cappuccino":{"n":"Espresso Shot","type":"rocket"},"Sir Hiss-a-Lot":{"n":"Hiss Curve","type":"curve"},"Dusty Bunny":{"n":"Dust Cloud Save","type":"save"},"Grumpelstiltskin":{"n":"Grumpy Hiss","type":"hiss"},"Smokey McSmoke":{"n":"Smoke Screen","type":"hairball"},"Pebble":{"n":"Pebble Skip","type":"zoom"},"Wizard Whiskers":{"n":"Magic Curve","type":"curve"},"Patchwork Pete":{"n":"Yarn Magnet","type":"magnet"},"Tater Tot":{"n":"Tater Tackle","type":"pounce"},"Chairman Meow":{"n":"Order! Hiss","type":"hiss"},"Fuzz Lightyear":{"n":"To Infinity Shot","type":"rocket"},"Waffles":{"n":"Hairball Fake","type":"hairball"}};
-const EYES=['#7bd34a','#ffd23a','#4fb3ff','#ffb02e','#9be15d','#5fd4c4'],ROLES=['GK','DEF','DEF','FWD','FWD'],STN=['Speed','Shooting','Dribbling','Defending'],STS=['SPD','SHO','DRI','DEF'];
-const POOL=TEAMS.flatMap((t,ti)=>t.cats.map((c,ci)=>({id:ti*5+ci,name:c[0],sp:SP[c[0]],s:c.slice(1,5),base:c.slice(1,5),ti,nat:ROLES[ci],look:{fur:c[5],fur2:c[6],pat:c[7],sz:c[8],acc:c[9],eye:EYES[(ti*5+ci)%EYES.length]}})));
+const EYES=['#7bd34a','#ffd23a','#4fb3ff','#ffb02e','#9be15d','#5fd4c4'],ROLES=['GK','DEF','DEF','FWD','FWD'],STN=['Speed','Shooting','Dribbling','Defending','Passing'],STS=['SPD','SHO','DRI','DEF','PAS'];
+const pasOf=(c,ci)=>{let h=0;for(const ch of c[0])h=(h*31+ch.charCodeAt(0))%997;return Math.round(Math.min(92,Math.max(30,c[3]*.5+c[4]*.2+c[2]*.15+(ci===0?4:14)+(h%17)-8)))};
+const POOL=TEAMS.flatMap((t,ti)=>t.cats.map((c,ci)=>({id:ti*5+ci,name:c[0],sp:SP[c[0]],s:[...c.slice(1,5),pasOf(c,ci)],base:[...c.slice(1,5),pasOf(c,ci)],ti,nat:ROLES[ci],look:{fur:c[5],fur2:c[6],pat:c[7],sz:c[8],acc:c[9],eye:EYES[(ti*5+ci)%EYES.length]}})));
 const SPDESC={rocket:'super-powerful shot (with the ball)',curve:'shot that curls round the keeper (with the ball)',zoom:'turbo dribble nobody can tackle (with the ball), or a half-speed burst without it',hairball:'makes nearby rivals dizzy (with the ball)',pounce:'giant leap that always wins the ball',hiss:'scares rivals away and knocks the ball loose',wall:'becomes a fluff wall that blocks passes and shots',save:'keeper saves everything for a few seconds',magnet:'keeper pulls loose balls in'};
 const spLine=c=>`<span class="spn">★ ${esc(c.sp.n)}: ${SPDESC[c.sp.type]}</span>`;
-const ovr=c=>Math.round(c.s.reduce((a,b)=>a+b,0)/4);
+const ovr=c=>Math.round(c.s.reduce((a,b)=>a+b,0)/c.s.length);
 const lightKit=k=>{const n=parseInt(k.slice(1),16);return((n>>16)*299+((n>>8)&255)*587+(n&255)*114)/1000>170};
 function TM(i){let r;if(i<TEAMS.length){const t=TEAMS[i];r=Object.assign({},t,{squad:POOL.filter(c=>c.ti===i)})}
  else{const m=S.my,ids=m.ids.filter(x=>x!==99||S.star),gk=ids.includes(m.gk)?m.gk:ids[0];const sq0=[gk,...ids.filter(x=>x!==gk)];for(const c of POOL){if(sq0.length>=5)break;if(!sq0.includes(c.id))sq0.push(c.id)}r={n:'My Evil Cats',kit:m.kit,trim:lightKit(m.kit)?'#1c1c1c':'#ffffff',fur:'#fff4dc',squad:sq0.slice(0,5).map(catById),custom:true}}
@@ -292,7 +293,7 @@ function teamList(){const l=TEAMS.map((t,i)=>i);if(S.my)l.push(TEAMS.length);ret
 const DIFF=[{n:'Kitten',spd:.82,steal:.012,save:.5,err:90,react:40},{n:'Alley cat',spd:.96,steal:.026,save:.66,err:50,react:24},{n:'Lion',spd:1.07,steal:.04,save:.8,err:24,react:12},{n:'Sabre-tooth',spd:1.15,steal:.052,save:.87,err:12,react:6}];
 const LENS=[2,4,6];
 let st={};try{st=JSON.parse(localStorage.getItem('whiskercup')||'{}')}catch(e){}
-const mkS=st=>({team:st.team??0,opp:st.opp??1,diff:st.diff??1,len:st.len??1,mins:Math.min(10,Math.max(1,Math.round(+(st.mins??LENS[st.len??1])||4))),rec:st.rec||{w:0,d:0,l:0},my:st.my||null,toy:(st.owned||[]).includes(st.toy)?st.toy:'yarn',owned:st.owned||['yarn'],muted:!!st.muted,crowd:st.crowd??true,treats:st.treats??100,star:st.star||null,boost:st.boost||{},jer:st.jer||null,ownJ:st.ownJ||[],savedAt:st.savedAt||0});
+const mkS=st=>({team:st.team??0,opp:st.opp??1,diff:st.diff??1,len:st.len??1,mins:Math.min(10,Math.max(1,Math.round(+(st.mins??LENS[st.len??1])||4))),rec:st.rec||{w:0,d:0,l:0},my:st.my||null,toy:(st.owned||[]).includes(st.toy)?st.toy:'yarn',owned:st.owned||['yarn'],muted:!!st.muted,crowd:st.crowd??true,treats:st.treats??100,star:st.star?Object.assign(st.star,{s:st.star.s.length<5?[...st.star.s,45]:st.star.s}):null,boost:st.boost||{},jer:st.jer||null,ownJ:st.ownJ||[],savedAt:st.savedAt||0});
 const S=mkS(st);
 const save=()=>{S.savedAt=Date.now();try{localStorage.setItem('whiskercup',JSON.stringify(S))}catch(e){}};
 const hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,R=Math.random,dst=(a,b)=>hyp(a.x-b.x,a.y-b.y);
@@ -361,7 +362,7 @@ function bestMate(p,human){const dx=p.team?-1:1;let best=null,bs=-1e9;
   let s=Math.min(open,90)/90*1.2+dx*(m.x-p.x)/500-d/1400-(m.role==='gk'?1.6:0);
   if(human)s+=Math.cos(Math.atan2(m.y-p.y,m.x-p.x)-p.dir)*2.4;
   if(s>bs){bs=s;best=m}}return best}
-function pass(p,human,pw){const m=bestMate(p,human);if(!m)return false;let tx=m.x+m.vx*12,ty=m.y+m.vy*12,v=cl(hyp(tx-G.ball.x,ty-G.ball.y)/36+2,6,17);if(pw>=.15){v=cl(v*(.55+.9*pw),5,22);if(pw>.92){tx+=(R()-.5)*90;ty+=(R()-.5)*90}}kick(p,tx,ty,v);return true}
+function pass(p,human,pw){const m=bestMate(p,human);if(!m)return false;const q=p.st.pas||0,ld=12+6*q;let tx=m.x+m.vx*ld,ty=m.y+m.vy*ld,v=cl(hyp(tx-G.ball.x,ty-G.ball.y)/36+2,6,17)*(1+.08*q);const er=Math.max(0,.4-q)*60;tx+=(R()-.5)*er;ty+=(R()-.5)*er;if(pw>=.15){v=cl(v*(.55+.9*pw),5,22);if(pw>.92){const o=90*(1-.5*cl(q,0,1));tx+=(R()-.5)*o;ty+=(R()-.5)*o}}kick(p,tx,ty,v);return true}
 function shoot(p,pow,aimY){swell(.075,1.4);kick(p,p.team?PL-20:PR+20,aimY,13+pow*9+2.5*p.st.sho)}
 function brawl(q,o){const b=G.ball,mx=(q.x+o.x)/2,my=(q.y+o.y)/2,a=R()*Math.PI*2;
  b.owner=null;b.spec=null;b.curveT=0;b.x=mx+Math.cos(a)*34;b.y=my+Math.sin(a)*34;b.vx=Math.cos(a)*5.5;b.vy=Math.sin(a)*5.5;b.kid++;b.last=o;
@@ -1204,11 +1205,11 @@ const FURS=['#e8893a','#f0a04b','#24242b','#efe0c6','#8d939c','#5c6068','#f3efe6
 const FURS2=['#f8d3a6','#ffffff','#5a3d2b','#2b2b2b','#d77a2e','#c7ccd2','#ffb3cf','#9be15d'];
 const PATS=['Plain','Tabby stripes','Patch','Face mask','Spots'],ACCS=[['','None'],['crown','Crown'],['bow','Bow'],['band','Headband'],['collar','Bell collar']],SIZES=[[.9,'Small'],[1,'Medium'],[1.12,'Big']];
 const FOODS=[{n:'Kibble',c:10,h:25,x:0,d:'+25 hunger'},{n:'Tuna can',c:25,h:50,x:10,d:'+50 hunger, +10 XP'},{n:'Salmon feast',c:60,h:100,x:20,f:1,d:'Full up, +5 to all stats next match'}];
-const DRILLS=['Sprint drills','Shooting practice','Dribble course','Tackle dummy'];
+const DRILLS=['Sprint drills','Shooting practice','Dribble course','Tackle dummy','Passing practice'];
 const catById=id=>id===99?starEntry():POOL[id];
 function starEntry(){const t=S.star;return {id:99,name:t.name,s:t.s.slice(),ti:-1,nat:'FWD',star:true,look:{fur:t.fur,fur2:t.fur2,pat:t.pat,sz:t.sz,acc:t.acc,eye:t.eye},sp:{n:MOVES[t.move],type:t.move}}}
-function applyBoosts(){for(const c of POOL){const b=S.boost[c.id]||[0,0,0,0];c.s=c.base.map((v,k)=>Math.min(99,v+b[k]))}}
-function stv(c){const a=c.s.map(v=>v+(c.id===99&&S.star?(S.star.hunger<20?-6:0)+(S.star.feast?5:0):0));return {spd:(a[0]-50)/50,sho:(a[1]-50)/50,dri:(a[2]-50)/50,def:(a[3]-50)/50}}
+function applyBoosts(){for(const c of POOL){const b=S.boost[c.id]||[0,0,0,0,0];c.s=c.base.map((v,k)=>Math.min(99,v+(b[k]||0)))}}
+function stv(c){const a=c.s.map(v=>v+(c.id===99&&S.star?(S.star.hunger<20?-6:0)+(S.star.feast?5:0):0));return {spd:(a[0]-50)/50,sho:(a[1]-50)/50,dri:(a[2]-50)/50,def:(a[3]-50)/50,pas:((a[4]??50)-50)/50}}
 function updTreats(){$('#treats').innerHTML=`<svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M1 7c4-6 10-6 14 0-4 6-10 6-14 0zm14 0l4-5v10z" fill="#3a2a00"/><circle cx="6" cy="6" r="1.2" fill="#ffd84a"/></svg>${S.treats} fish treats`}
 function gain(stat,q){return stat>=99?0:stat<70?q:stat<90?Math.max(1,q-1):(q>=2?1:0)}
 function tickEnergy(){const t=S.star;if(!t)return;const now=Date.now(),g=Math.floor((now-t.eTime)/30000);if(g>0){t.energy=Math.min(100,t.energy+g);t.eTime+=g*30000;if(t.energy>=100)t.eTime=now;save()}}
@@ -1241,7 +1242,7 @@ function renderStar(){const box=$('#star');tickEnergy();
    else if(b.id==='sBack'){const ed=sd.edit;sd=null;ed?renderStar():show('menu');return}
    else if(b.id==='sMake'){const nm=$('#tName2').value.trim();if(!nm){$('#sMsg').textContent='Give your cat a name first.';return}
     const look={name:nm,fur:FURS[sd.fur],fur2:FURS2[sd.fur2],pat:sd.pat,acc:ACCS[sd.acc][0],eye:EYES[sd.eye],sz:SIZES[sd.sz][0],ui:{fur:sd.fur,fur2:sd.fur2,pat:sd.pat,acc:sd.acc,eye:sd.eye,sz:sd.sz},num:numOk(sd.num)||null};
-    if(sd.edit)Object.assign(S.star,look);else S.star=Object.assign(look,{move:mv[sd.move],s:[45,45,45,45],xp:0,lvl:1,pts:0,hunger:80,energy:100,eTime:Date.now(),feast:false,inTeam:true});
+    if(sd.edit)Object.assign(S.star,look);else S.star=Object.assign(look,{move:mv[sd.move],s:[45,45,45,45,45],xp:0,lvl:1,pts:0,hunger:80,energy:100,eTime:Date.now(),feast:false,inTeam:true});
     sd=null;save();renderStar();return}else return;
    sd.name=$('#tName2').value;sd.num=$('#sNum').value;renderStar()};
   $('#sNum').oninput=e=>{sd.num=e.target.value};return}
@@ -1277,8 +1278,8 @@ function renderTrain(){const T=TM(S.team),sq=T.squad.filter(x=>!x.star);
  <div class="lab">Whole-team session (80 treats): +1 for every cat above</div><div class="acts">${DRILLS.map((d,i)=>`<button class="act" data-team="${i}" ${S.treats<80?'disabled':''}><b>${d}</b><span>+1 ${STN[i].toLowerCase()} for the team</span></button>`).join('')}</div>
  <p class="status" id="trMsg" role="status"></p><div class="row" style="justify-content:flex-start;margin-top:10px"><button class="big alt" id="trBack">Back to menu</button></div>`;
  $('#train').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;if(b.id==='trBack'){show('menu');return}
-  if(d.team!==undefined){const k=+d.team;S.treats-=80;for(const c of sq){const bo=S.boost[c.id]=S.boost[c.id]||[0,0,0,0];if(c.s[k]<99)bo[k]++}applyBoosts();save();updTreats();renderTrain();$('#trMsg').textContent=`Team session done: +1 ${STN[k].toLowerCase()} for everyone.`;return}
-  if(d.c!==undefined){const c=POOL[+d.c],k=+d.k;S.treats-=25;save();updTreats();miniGame(DRILLS[k],`${c.name} is training ${STN[k].toLowerCase()}.`,q=>{const g=gain(c.s[k],q),bo=S.boost[c.id]=S.boost[c.id]||[0,0,0,0];bo[k]+=g;applyBoosts();save();renderTrain();return `${c.name}: ${STN[k]} +${g} (now ${c.s[k]}).`})}}}
+  if(d.team!==undefined){const k=+d.team;S.treats-=80;for(const c of sq){const bo=S.boost[c.id]=S.boost[c.id]||[0,0,0,0,0];if(c.s[k]<99)bo[k]=(bo[k]||0)+1}applyBoosts();save();updTreats();renderTrain();$('#trMsg').textContent=`Team session done: +1 ${STN[k].toLowerCase()} for everyone.`;return}
+  if(d.c!==undefined){const c=POOL[+d.c],k=+d.k;S.treats-=25;save();updTreats();miniGame(DRILLS[k],`${c.name} is training ${STN[k].toLowerCase()}.`,q=>{const g=gain(c.s[k],q),bo=S.boost[c.id]=S.boost[c.id]||[0,0,0,0,0];bo[k]=(bo[k]||0)+g;applyBoosts();save();renderTrain();return `${c.name}: ${STN[k]} +${g} (now ${c.s[k]}).`})}}}
 /* saves */
 function renderSaves(){let ok=true;try{localStorage.setItem('wc_test','1');localStorage.removeItem('wc_test')}catch(e){ok=false}
  $('#storeWarn').textContent=ok?'':'This browser is blocking saving, so progress will be lost when you close it. Use a save code to keep it.';
