@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="build" content="20261209123408">
+<meta name="build" content="20261209124555">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -232,7 +232,7 @@ textarea{width:100%;min-height:90px;font:600 13px/1.4 ui-monospace,Menlo,monospa
   <div id="netPick"><div class="row" style="margin-top:14px"><button class="big" id="netQuick">Quick match</button><button class="big" id="netHost">Host a room</button></div>
   <div class="row" style="margin-top:12px;align-items:center"><input id="netCode" maxlength="5" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code" style="font:400 22px Bungee,sans-serif;text-transform:uppercase;width:150px;text-align:center;border:2px solid var(--line);border-radius:12px;padding:8px;background:#fff;color:#1c1c1c"><button class="big alt" id="netJoin">Join</button></div></div>
   <div id="netCodeBox" hidden style="margin-top:12px"><p class="note">Tell your friend this code:</p><div id="netCodeTxt" style="font:400 40px Bungee,sans-serif;letter-spacing:6px;margin:4px 0"></div></div>
-  <p class="status" id="netMsg" role="status" style="margin-top:12px"></p>
+  <p class="status" id="netMsg" role="status" style="margin-top:12px"></p><p id="netDbg" class="note" style="font-size:11.5px;opacity:.75;word-break:break-word;margin-top:4px;min-height:1em"></p>
   <div class="row" style="margin-top:6px"><button class="big alt" id="netCancel">Cancel</button></div></div></div>
 <div class="modal" id="ovTrain"><div class="card"><h2 id="tgT">Training</h2><p id="tgS"></p>
   <div class="tgbar"><div class="g"></div><div class="p"></div><div class="mk" id="tgMk"></div></div>
@@ -840,6 +840,7 @@ const NPFX='catball-v1-',NCH='ABCDEFGHJKMNPQRSTUVWXYZ23456789',SPT=Object.keys(S
 function teamMeta(i){if(NET.on)return i?NET.opp:(NET.me||TM(S.team));return TM(i?S.opp:S.team)}
 function clearIn2(){const I=NET.inp2;I.pass=I.sw=I.rel=I.down=I.drib=I.sp=false}
 function netMsg(t){$('#netMsg').textContent=t}
+const NDBG=[];let ndbT=0;function ndb(t){if(!ndbT)ndbT=Date.now();NDBG.push(((Date.now()-ndbT)/1000).toFixed(1)+'s '+t);if(NDBG.length>7)NDBG.shift();const e=$('#netDbg');if(e)e.textContent='Details: v'+((document.querySelector('meta[name=build]')||{}).content||'?').slice(4,12)+' · '+NDBG.join(' · ')}
 function netSend(o){try{if(NET.conn&&NET.conn.open)NET.conn.send(o)}catch(e){}}
 function loadPeer(){return window.Peer?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('load'));document.head.appendChild(sc)})}
 function netReset(){NET.gen++;NET.jslot=0;NET.jcode='';const pr=NET.peer,cn=NET.conn,lb=NET.lob;NET.peer=NET.conn=NET.lob=null;clearTimeout(NET.rq);NET.on=false;NET.host=false;NET.ctrl2=null;NET.opp=null;NET.me=null;NET.q=[];TOYO=null;clearTimeout(NET.tm);try{cn&&cn.close()}catch(e){}try{pr&&pr.destroy()}catch(e){}try{lb&&lb.destroy()}catch(e){}}
@@ -851,11 +852,11 @@ function cleanCat(o){o=o||{};const sp=o.sp||{},st=o.st||{},t=o.t||{},tt={},s2={}
  return {cid:+o.cid|0,name:String(o.name||'Cat').slice(0,24),sp:{n:String(sp.n||'Special').slice(0,30),type:SPT.includes(sp.type)?sp.type:'rocket'},t:tt,st:s2}}
 function netTeam(){return mkTeam(S.team,1).map((p,i)=>{const o=cleanCat(NET.oppCats[i]);return Object.assign(p,{cid:o.cid===99?199:o.cid,ocid:o.cid,name:NET.mode==='quick'&&o.cid===99?'Rival star':o.name,sp:o.sp,t:NET.oppAlt?Object.assign({},o.t,{kit:NET.opp.kit,trim:NET.opp.trim}):o.t,st:o.st})})}
 function hiMsg(){const T=TM(S.team);return {t:'hi',v:1,meta:{n:T.n,kit:T.kit,trim:T.trim,fur:T.fur},cats:mkTeam(S.team,0).map(p=>({cid:p.cid,name:p.name,sp:p.sp,t:p.t,st:p.st}))}}
-function wire(cn,g){const mine=()=>g===NET.gen&&NET.conn===cn;cn.on('data',d=>{if(mine())try{netData(d)}catch(e){console.error(e)}});const lost=()=>{if(!mine())return;if(!NET.on&&NET.jslot)netQuickNext(NET.jslot);else netLost()};cn.on('close',lost);cn.on('error',lost)}
+function wire(cn,g){const mine=()=>g===NET.gen&&NET.conn===cn;ndb('link '+String(cn.peer||'').replace(NPFX,''));cn.on('open',()=>ndb('link open'));cn.on('close',()=>ndb('link closed'));cn.on('error',e=>ndb('link error: '+(e&&e.type||e)));const pcw=()=>{const pc=cn.peerConnection;if(!pc){setTimeout(pcw,200);return}pc.addEventListener('iceconnectionstatechange',()=>ndb('net '+pc.iceConnectionState))};pcw();cn.on('data',d=>{if(mine())try{netData(d)}catch(e){console.error(e)}});const lost=()=>{if(!mine())return;if(!NET.on&&NET.jslot)netQuickNext(NET.jslot);else netLost()};cn.on('close',lost);cn.on('error',lost)}
 function netLost(){if(NET.on){netReset();goMenu();padToast('Your opponent left the game')}else if($('#ovNet').classList.contains('on')){const m=NET.mode;netReset();$('#netPick').hidden=false;$('#netCodeBox').hidden=true;netMsg(m==='quick'?'Lost the connection. Try Quick match again.':'Lost the connection. Try again.')}}
-function openNet(){netReset();$('#netPick').hidden=false;$('#netCodeBox').hidden=true;netMsg('');$('#ovNet').classList.add('on')}
+function openNet(){NDBG.length=0;ndbT=0;$('#netDbg').textContent='';netReset();$('#netPick').hidden=false;$('#netCodeBox').hidden=true;netMsg('');$('#ovNet').classList.add('on')}
 function closeNet(){netReset();$('#ovNet').classList.remove('on')}
-function newPeer(id){const pr=id?new Peer(id,{debug:0}):new Peer({debug:0}),g=NET.gen;
+function newPeer(id){const pr=id?new Peer(id,{debug:0}):new Peer({debug:0}),g=NET.gen,nm=id?id.replace(NPFX,''):'me';ndb(nm+' connecting');pr.on('open',()=>ndb(nm+' on server'));pr.on('error',e=>ndb(nm+' error: '+(e&&e.type)));pr.on('disconnected',()=>ndb(nm+' off server'));
  pr.on('disconnected',()=>{setTimeout(()=>{if(g===NET.gen&&!NET.on&&!pr.destroyed&&pr.disconnected)try{pr.reconnect()}catch(e){}},800)});return pr}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||NET.on)return;for(const pr of[NET.peer,NET.lob])if(pr&&!pr.destroyed&&pr.disconnected)try{pr.reconnect()}catch(e){}});
 function acceptHost(peer,g){peer.on('connection',cn=>{if(g!==NET.gen||NET.conn){try{cn.close()}catch(e){}return}NET.conn=cn;wire(cn,g)})}
