@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="build" content="20261209173126">
+<meta name="build" content="20261209173330">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -165,6 +165,7 @@ textarea{width:100%;min-height:90px;font:600 13px/1.4 ui-monospace,Menlo,monospa
 .jcol{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.jcol .kitb{width:38px;height:38px}.cpick{position:relative;width:38px;height:38px;border-radius:50%;border:3px dashed var(--line);display:grid;place-items:center;font-size:16px;cursor:pointer;overflow:hidden}.cpick input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
 .jgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.jt{display:grid;justify-items:center;gap:3px;padding:7px 5px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);font:700 12.5px Nunito,sans-serif;cursor:pointer;min-height:44px}.jt canvas{width:64px;height:64px;background:#2f5a3c;border-radius:10px}.jt[aria-pressed=true]{border-color:var(--pink);box-shadow:0 0 0 3px var(--pink)}.jt.lock{opacity:.6}.jt .rar{font:800 10px Nunito,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:1px 7px;border-radius:99px;color:#14140f}
 .stabs{display:flex;gap:8px;margin:6px 0 4px}
+.pos.full{grid-template-columns:44px minmax(0,1fr) 62px auto}.pnum{width:58px;min-height:44px;border:2px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:800 17px Nunito,sans-serif;text-align:center;-moz-appearance:textfield}.pnum::-webkit-inner-spin-button,.pnum::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.pnum.bad{border-color:#e5484d}
 </style></head><body>
 <div class="wrap">
 <header class="top">
@@ -198,7 +199,7 @@ textarea{width:100%;min-height:90px;font:600 13px/1.4 ui-monospace,Menlo,monospa
 
 <section id="builder" class="off">
   <h2>Build your own team</h2>
-  <p class="lead" style="margin:0;color:var(--muted)">Pick 1 goalkeeper, 2 defenders and 2 attackers from any club. Tap a cat to add it at its own position, or tap a position first to choose exactly where it plays. Each cat plays the position it has in your line-up.</p>
+  <p class="lead" style="margin:0;color:var(--muted)">Pick 1 goalkeeper, 2 defenders and 2 attackers from any club. Tap a cat to add it at its own position, or tap a position first to choose exactly where it plays. Each cat plays the position it has in your line-up. Type a number in the box next to a cat to choose its jersey number.</p>
   <div class="bgrid">
     <div>
       <label class="lab" for="tName" style="display:block">Team name</label><input id="tName" value="My Evil Cats" readonly tabindex="-1" style="opacity:.75;cursor:default">
@@ -332,7 +333,7 @@ function updMute(){$('#mute').textContent=S.muted?'Sound off':'Sound on';$('#cro
 /* ---------- match setup ---------- */
 const numOk=v=>{const n=+v;return v!==''&&Number.isInteger(n)&&n>=1&&n<=99?n:0};
 function numFix(a){const s=a.find(p=>p.cid===99),n=S.star&&numOk(S.star.num);if(s&&n){const o=a.find(p=>p!==s&&p.num===n);if(o)o.num=s.num;s.num=n;s.t=Object.assign({},s.t,{jn:1})}return a}
-function mkTeam(ti,side){return numFix(mkTeam0(ti,side))}
+function mkTeam(ti,side){const a=mkTeam0(ti,side),m=S.my;if(ti===TEAMS.length&&m&&m.nums&&m.nums.some(Boolean)){const mp={};(m.slots||[]).forEach((id,i)=>{const n=numOk(m.nums[i]);if(id!=null&&n)mp[id]=n});const def=[1,4,5,9,10];a.forEach(p=>{if(mp[p.cid]){p.num=mp[p.cid];p.t=Object.assign({},p.t,{jn:1})}});a.forEach((p,i)=>{if(!mp[p.cid]&&a.some(q=>q!==p&&q.num===p.num))p.num=def.find(d=>!a.some(q=>q.num===d))||p.num});return a}return numFix(a)}
 function mkTeam0(ti,side){const T=TM(ti);
  return [['gk',PL+24,CY],['def',300,240],['def',300,510],['fwd',520,290],['fwd',520,460]].map(([role,x,y],i)=>{const hx=side?W-x:x;
   return {team:side,role,hx,hy:y,x:hx,y,vx:0,vy:0,dir:side?Math.PI:0,cool:0,tackle:-30,think:0,touch:-1,hold:0,phase:R()*6,num:[1,4,5,9,10][i],cid:T.squad[i].id,name:T.squad[i].name,sp:T.squad[i].sp,spCd:300,zoom:0,dizzy:0,pounce:0,wall:0,save:0,magnet:0,t:Object.assign({kit:T.kit,trim:T.trim,jp:T.jp||'',jn:T.jn||0},T.squad[i].look),st:stv(T.squad[i])}})}
@@ -783,14 +784,14 @@ const KITS=['#ff5d93','#d93a3a','#ff8a1f','#f2c230','#15a077','#2f6fe0','#7b3fbf
 let draft=null;
 const SLOTS=[['GK','Goalkeeper'],['DEF','Defender'],['DEF','Defender'],['FWD','Attacker'],['FWD','Attacker']];
 function openBuilder(){const m=S.my,sl=m?(m.slots||[m.gk,...m.ids.filter(x=>x!==m.gk)]).slice(0,5):[];while(sl.length<5)sl.push(null);
- draft={n:'My Evil Cats',kit:m?m.kit:KITS[0],slots:sl.map(x=>x==null||(x===99&&!S.star)?null:x),sel:-1,manual:false};
+ draft={n:'My Evil Cats',nums:m&&m.nums?m.nums.map(x=>x||''):['','','','',''],kit:m?m.kit:KITS[0],slots:sl.map(x=>x==null||(x===99&&!S.star)?null:x),sel:-1,manual:false};
  $('#tName').value='My Evil Cats';$('#menu').classList.add('off');$('#builder').classList.remove('off');$('#bmsg').textContent='';renderBuilder();scrollTo(0,0)}
 function closeBuilder(){$('#builder').classList.add('off');$('#menu').classList.remove('off');renderMenu()}
 function renderBuilder(){
  $('#kits').innerHTML=KITS.map(k=>`<button class="kitb" data-k="${k}" style="background:${k}" aria-label="Kit ${k}" aria-pressed="${draft.kit===k}"></button>`).join('');
  const n=draft.slots.filter(x=>x!=null).length,sr=draft.manual?SLOTS[draft.sel]:null;$('#cnt').textContent=`(${n}/5)`;
  $('#picked').innerHTML=draft.slots.map((id,i)=>{const [rk,rn]=SLOTS[i],on=draft.manual&&i===draft.sel;if(id==null)return `<button class="pos${on?' on':''}" data-slot="${i}" aria-pressed="${on}"><span class="role ${rk}">${rk}</span><span class="emp">${on?'Now tap a cat for':'Empty:'} ${rk==='GK'?'a goalkeeper':rk==='DEF'?'a defender':'an attacker'}</span><span></span></button>`;
-  const c=catById(id);return `<div class="pos full${on?' on':''}" data-slot="${i}" role="button" tabindex="0" aria-pressed="${on}"><span class="role ${rk}">${rk}</span><span class="nm"><span class="fd" style="background:${c.look.fur};border-color:${c.look.fur2}"></span><span><b>${c.star?'★ ':''}${esc(c.name)}</b> <span class="club">· natural ${c.nat}</span>${spLine(c)}${bars(c)}</span></span><button class="mini" data-rm="${i}" aria-label="Remove ${esc(c.name)}">✕</button></div>`}).join('');
+  const c=catById(id);return `<div class="pos full${on?' on':''}" data-slot="${i}" role="button" tabindex="0" aria-pressed="${on}"><span class="role ${rk}">${rk}</span><span class="nm"><span class="fd" style="background:${c.look.fur};border-color:${c.look.fur2}"></span><span><b>${c.star?'★ ':''}${esc(c.name)}</b> <span class="club">· natural ${c.nat}</span>${spLine(c)}${bars(c)}</span></span><input class="pnum" type="number" min="1" max="99" inputmode="numeric" data-pn="${i}" value="${draft.nums[i]||''}" placeholder="${[1,4,5,9,10][i]}" aria-label="Jersey number for ${esc(c.name)}" title="Jersey number"><button class="mini" data-rm="${i}" aria-label="Remove ${esc(c.name)}">✕</button></div>`}).join('');
  const sb=$('#sortBy').value,key=c=>sb==='o'?ovr(c):c.s[+sb];
  $('#pool').innerHTML=(sr?`<p class="pickfor">Putting a cat at: ${sr[1]} (${sr[0]}). Tap any cat to put it there. Cats marked <span class="fit">✓</span> are natural ${sr[0]}s.</p>`:`<p class="pickfor">Tap a cat to add it at its own position (GK, DEF or FWD). To put a cat somewhere else, tap a position on your line-up first.</p>`)+(S.star?[starEntry(),...POOL]:POOL.slice()).sort((a,b)=>key(b)-key(a)).map(c=>{const at=draft.slots.indexOf(c.id),fit=!!sr&&c.nat===sr[0];return `<button class="card2" data-id="${c.id}" aria-pressed="${at>=0}"><span class="top"><span class="nm"><span class="fd" style="background:${c.look.fur};border-color:${c.look.fur2}"></span><b>${esc(c.name)}</b></span><span class="ovr">${ovr(c)}</span></span><span class="club">${c.star?'Your star cat':esc(TEAMS[c.ti].n)} · natural ${c.nat}${fit?' <span class="fit">✓</span>':''}${at>=0?` · <span class="inpos">in your team: ${SLOTS[at][0]}</span>`:''}</span>${spLine(c)}${bars(c)}</button>`}).join('')}
 $('#pool').onclick=e=>{const b=e.target.closest('.card2');if(!b||b.disabled)return;const id=+b.dataset.id,c=catById(id),at=draft.slots.indexOf(id);let msg='';
@@ -799,12 +800,14 @@ $('#pool').onclick=e=>{const b=e.target.closest('.card2');if(!b||b.disabled)retu
  else{let i=draft.slots.findIndex((x,k)=>x==null&&SLOTS[k][0]===c.nat);let off=false;if(i<0){i=draft.slots.indexOf(null);off=true}
   if(i<0)msg=`Your team is full. Tap a position first to swap ${c.name} in, or tap ✕ to make room.`;else{draft.slots[i]=id;msg=off?`No ${c.nat} spot left, so ${c.name} plays ${SLOTS[i][1].toLowerCase()}. Tap a position first to choose.`:`${c.name} plays ${SLOTS[i][1].toLowerCase()}.`}}
  renderBuilder();$('#bmsg').textContent=msg};
-$('#picked').onclick=e=>{const rm=e.target.closest('[data-rm]');if(rm){const i=+rm.dataset.rm;draft.slots[i]=null;draft.manual=false;draft.sel=-1;renderBuilder();return}const sl=e.target.closest('[data-slot]');if(sl){const i=+sl.dataset.slot;if(draft.manual&&draft.sel===i){draft.manual=false;draft.sel=-1}else{draft.manual=true;draft.sel=i}renderBuilder();if(!draft.manual)return;if(innerWidth<760)$('#pool').scrollIntoView({behavior:'smooth',block:'start'})}};
+$('#picked').oninput=e=>{const i=e.target.dataset&&e.target.dataset.pn;if(i==null)return;draft.nums[+i]=e.target.value;const v=e.target.value,n=numOk(v);e.target.classList.toggle('bad',v!==''&&!n);$('#bmsg').textContent=v!==''&&!n?'Numbers go from 1 to 99.':''};
+$('#picked').onclick=e=>{if(e.target.closest('.pnum'))return;const rm=e.target.closest('[data-rm]');if(rm){const i=+rm.dataset.rm;draft.slots[i]=null;draft.manual=false;draft.sel=-1;renderBuilder();return}const sl=e.target.closest('[data-slot]');if(sl){const i=+sl.dataset.slot;if(draft.manual&&draft.sel===i){draft.manual=false;draft.sel=-1}else{draft.manual=true;draft.sel=i}renderBuilder();if(!draft.manual)return;if(innerWidth<760)$('#pool').scrollIntoView({behavior:'smooth',block:'start'})}};
 $('#picked').onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset.slot!=null){e.preventDefault();e.target.click()}};
 $('#kits').onclick=e=>{const b=e.target.closest('.kitb');if(!b)return;draft.kit=b.dataset.k;renderBuilder()};
 $('#sortBy').onchange=renderBuilder;
 $('#saveT').onclick=()=>{const miss=draft.slots.map((x,i)=>x==null?SLOTS[i][1].toLowerCase():null).filter(Boolean);if(miss.length){$('#bmsg').textContent=`Still empty: ${[...new Set(miss)].map(m=>m+(miss.filter(x=>x===m).length>1?'s':'')).join(', ')}.`;return}
- S.my={n:'My Evil Cats',kit:draft.kit,slots:draft.slots.slice(),ids:draft.slots.slice(),gk:draft.slots[0]};S.team=TEAMS.length;save();closeBuilder()};
+ const ns=draft.nums.map(numOk);if(draft.nums.some((v,i)=>v!==''&&v!=null&&!ns[i])){$('#bmsg').textContent='Numbers go from 1 to 99.';return}{const used=ns.map((n,i)=>n||[1,4,5,9,10][i]);if(new Set(used).size<5){$('#bmsg').textContent='Two cats have the same number. Give each cat its own number.';return}}
+ S.my={n:'My Evil Cats',nums:ns,kit:draft.kit,slots:draft.slots.slice(),ids:draft.slots.slice(),gk:draft.slots[0]};S.team=TEAMS.length;save();closeBuilder()};
 $('#cancelT').onclick=closeBuilder;$('#buildBtn').onclick=openBuilder;
 
 
