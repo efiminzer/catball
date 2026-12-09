@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="build" content="20261209172139">
+<meta name="build" content="20261209172621">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -853,13 +853,16 @@ function jPat(T,p,t){const K=T.kit,M=T.trim,id=T.jp||'stripe',X=-17,Y=-12,WW=32,
  case 'gold':{const g=c.createLinearGradient(X,Y,X+WW,Y+HH);g.addColorStop(0,'#8a6200');g.addColorStop(.45,'#ffd84a');g.addColorStop(.55,'#fff2a8');g.addColorStop(1,'#b8860b');RF(X,Y,WW,HH,g);c.save();c.rotate(.5);c.globalAlpha=A*.55;RF(((t*.03+ph*9)%60)-30,-20,4,40,'#fff');c.globalAlpha=A;c.restore();spark(-8,-4,Math.max(0,Math.sin(t*.005+ph)));spark(2,5,Math.max(0,Math.sin(t*.005+ph+2.5)));break}
  case 'aurora':{const z=t*.002+ph,g=c.createLinearGradient(X,0,X+WW,0);g.addColorStop(0,`hsl(${150+40*Math.sin(z)},90%,45%)`);g.addColorStop(.5,`hsl(${200+50*Math.sin(z+1.5)},90%,50%)`);g.addColorStop(1,`hsl(${280+30*Math.sin(z+3)},85%,55%)`);RF(X,Y,WW,HH,g);for(let k=0;k<3;k++)spark(-11+k*7,(k%2?4:-4),Math.max(0,Math.sin(t*.006+k*2.1+ph)));break}
  default:RF(-4,-12,4,24,M)}
- if(T.jn&&p.num){c.save();c.translate(-4,0);c.rotate(Math.PI/2);c.font='900 9.5px Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=2.6;c.strokeStyle=spc?'rgba(0,0,0,.75)':K;c.strokeText(p.num,0,.5);c.fillStyle=spc?'#fff':(id==='plain'||id==='stripe'||id==='fishb'?M:(lightKit(K)?'#1c1c1c':'#ffffff'));c.fillText(p.num,0,.5);c.restore()}}
+ if(T.jn&&p.num){c.save();c.translate(-4,0);c.rotate(Math.PI/2);c.font='900 9.5px Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=2.6;c.strokeStyle=spc?'rgba(0,0,0,.75)':K;const NY=p.name?-1.8:.5;c.strokeText(p.num,0,NY);const FC=spc?'#fff':(id==='plain'||id==='stripe'||id==='fishb'?M:(lightKit(K)?'#1c1c1c':'#ffffff'));c.fillStyle=FC;c.fillText(p.num,0,NY);
+ if(p.name){const full=String(p.name).toUpperCase(),parts=full.split(' ');c.font='900 4px Nunito,sans-serif';let nm=full,w=c.measureText(nm).width;if(w>15&&parts.length>1){nm=parts[parts.length-1];w=c.measureText(nm).width}
+  c.translate(0,5.6);if(w>15)c.scale(15/w,1);c.lineWidth=1.3;c.strokeText(nm,0,0);c.fillText(nm,0,0)}c.restore()}}
 function jerDef(){if(!S.jer){const T=TM(S.team);S.jer={on:false,kit:T.kit,trim:T.trim,pat:'stripe',num:1}}if(!ownsJ(S.jer.pat))S.jer.pat='stripe';return S.jer}
 function jerT(J,id){const T=TM(S.team),sq=T.squad[3]||T.squad[0];return Object.assign({},sq.look,{kit:J.kit,trim:J.trim,jp:id||J.pat,jn:J.num?1:0})}
-function drawJer(cv,T,t,big){const x=cv.getContext('2d'),prev=c;c=x;JPV=1;try{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);
- if(big){const k=cv.width/62;x.setTransform(k,0,0,k,cv.width/2,cv.height/2);cat({x:0,y:8,vx:0,vy:0,dir:-Math.PI/2,phase:0,num:9,t:T,hop:0,spin:0,slide:0,brawl:0},t)}
+function drawJer(cv,T,t,big,nm){const x=cv.getContext('2d'),prev=c;c=x;JPV=1;try{x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,cv.width,cv.height);
+ if(big){const k=cv.width/62;x.setTransform(k,0,0,k,cv.width/2,cv.height/2);cat({x:0,y:8,vx:0,vy:0,dir:-Math.PI/2,phase:0,num:9,name:nm,t:T,hop:0,spin:0,slide:0,brawl:0},t)}
  else{const k=cv.width/34;x.setTransform(k,0,0,k,cv.width/2,cv.height/2);x.rotate(-Math.PI/2);x.beginPath();x.ellipse(-1,0,13.5,10.5,0,0,7);x.fillStyle=T.kit;x.fill();x.save();x.clip();jPat(T,{num:9,dir:0},t);x.restore();x.lineWidth=.8;x.strokeStyle='rgba(0,0,0,.35)';x.stroke()}}finally{c=prev;JPV=0}}
-function jerAnim(t){const sc=['jersey','shop'].map(i=>$('#'+i)).find(e=>e&&!e.classList.contains('off'));if(!sc)return;const J=jerDef();sc.querySelectorAll('canvas[data-jp]').forEach(cv=>drawJer(cv,jerT(J,cv.dataset.jp||J.pat),t,!!cv.dataset.big))}
+function jerAnim(t){const sc=['jersey','shop'].map(i=>$('#'+i)).find(e=>e&&!e.classList.contains('off'));if(!sc)return;const J=jerDef();sc.querySelectorAll('canvas[data-jp]').forEach(cv=>drawJer(cv,jerT(J,cv.dataset.jp||J.pat),t,!!cv.dataset.big,jerName()))}
+function jerName(){const T=TM(S.team),sq=T.squad[3]||T.squad[0];return sq.name}
 function renderJersey(msg){const J=jerDef(),R0=$('#jersey'),cur=JP.find(x=>x.id===J.pat);updTreats();
  const sw=(k,v)=>JCOLS.map(col=>`<button class="kitb" data-${k}="${col}" style="background:${col}" aria-label="Colour ${col}" aria-pressed="${J[k].toLowerCase()===col}"></button>`).join('')+`<label class="cpick" title="Any colour">🎨<input type="color" data-cp="${k}" value="${J[k]}" aria-label="Pick any colour"></label>`;
  R0.innerHTML=`<h2>Jersey designer</h2><p class="note">Design the jersey your team wears. It's used for whichever team you play as, and online opponents see it too. Special jerseys come from the Shop.</p>
@@ -1263,7 +1266,7 @@ function renderStar(){const box=$('#star');tickEnergy();
 function drawStar(t){const cv2=$('#starCv');if(!cv2||!cv2.clientWidth)return;const dpr=sizeCanvas(cv2),w=cv2.clientWidth,prev=c;c=cv2.getContext('2d');
  c.setTransform(dpr,0,0,dpr,0,0);for(let i=0;i<6;i++){c.fillStyle=i%2?'#2e8c48':'#36a253';c.fillRect(i*w/6,0,w/6+1,w)}
  let L;if(sd){L={fur:FURS[sd.fur],fur2:FURS2[sd.fur2],pat:sd.pat,acc:ACCS[sd.acc][0],eye:EYES[sd.eye],sz:SIZES[sd.sz][0]}}else if(S.star){const x=S.star;L={fur:x.fur,fur2:x.fur2,pat:x.pat,acc:x.acc,eye:x.eye,sz:x.sz}}else{c=prev;return}
- const T=TM(S.team);c.translate(w/2,w/2+10);c.scale(w/120,w/120);const N=numOk(sd?sd.num:S.star.num);cat({x:0,y:0,vx:0,vy:0,dir:-Math.PI/2,phase:t*.01,num:N||7,t:Object.assign({kit:T.kit,trim:T.trim,jp:T.jp,jn:N?1:T.jn},L)},t);c=prev}
+ const T=TM(S.team);c.translate(w/2,w/2+10);c.scale(w/120,w/120);const N=numOk(sd?sd.num:S.star.num);cat({x:0,y:0,vx:0,vy:0,dir:-Math.PI/2,phase:t*.01,num:N||7,name:sd?(sd.name||''):S.star.name,t:Object.assign({kit:T.kit,trim:T.trim,jp:T.jp,jn:N?1:T.jn},L)},t);c=prev}
 /* training ground */
 function renderTrain(){const T=TM(S.team),sq=T.squad.filter(x=>!x.star);
  $('#train').innerHTML=`<h2>Training ground</h2><p class="note">Train the cats in your current team: ${esc(T.n)}. Each session costs 25 fish treats and adds up to +3. You have ${S.treats} fish treats. Win matches to earn more.</p>
