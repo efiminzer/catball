@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="build" content="20261209122210">
+<meta name="build" content="20261209123408">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -842,7 +842,7 @@ function clearIn2(){const I=NET.inp2;I.pass=I.sw=I.rel=I.down=I.drib=I.sp=false}
 function netMsg(t){$('#netMsg').textContent=t}
 function netSend(o){try{if(NET.conn&&NET.conn.open)NET.conn.send(o)}catch(e){}}
 function loadPeer(){return window.Peer?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('load'));document.head.appendChild(sc)})}
-function netReset(){NET.gen++;NET.jslot=0;NET.jcode='';const pr=NET.peer,cn=NET.conn,lb=NET.lob;NET.peer=NET.conn=NET.lob=null;NET.on=false;NET.host=false;NET.ctrl2=null;NET.opp=null;NET.me=null;NET.q=[];TOYO=null;clearTimeout(NET.tm);try{cn&&cn.close()}catch(e){}try{pr&&pr.destroy()}catch(e){}try{lb&&lb.destroy()}catch(e){}}
+function netReset(){NET.gen++;NET.jslot=0;NET.jcode='';const pr=NET.peer,cn=NET.conn,lb=NET.lob;NET.peer=NET.conn=NET.lob=null;clearTimeout(NET.rq);NET.on=false;NET.host=false;NET.ctrl2=null;NET.opp=null;NET.me=null;NET.q=[];TOYO=null;clearTimeout(NET.tm);try{cn&&cn.close()}catch(e){}try{pr&&pr.destroy()}catch(e){}try{lb&&lb.destroy()}catch(e){}}
 const colOk=v=>/^#[0-9a-f]{6}$/i.test(v)?v:'#888888';
 function cleanMeta(m){m=m||{};return {n:String(m.n||'Rivals').slice(0,28),kit:colOk(m.kit),trim:colOk(m.trim),fur:colOk(m.fur)}}
 function cleanCat(o){o=o||{};const sp=o.sp||{},st=o.st||{},t=o.t||{},tt={},s2={};
@@ -855,29 +855,35 @@ function wire(cn,g){const mine=()=>g===NET.gen&&NET.conn===cn;cn.on('data',d=>{i
 function netLost(){if(NET.on){netReset();goMenu();padToast('Your opponent left the game')}else if($('#ovNet').classList.contains('on')){const m=NET.mode;netReset();$('#netPick').hidden=false;$('#netCodeBox').hidden=true;netMsg(m==='quick'?'Lost the connection. Try Quick match again.':'Lost the connection. Try again.')}}
 function openNet(){netReset();$('#netPick').hidden=false;$('#netCodeBox').hidden=true;netMsg('');$('#ovNet').classList.add('on')}
 function closeNet(){netReset();$('#ovNet').classList.remove('on')}
-function newPeer(id){return id?new Peer(id,{debug:0}):new Peer({debug:0})}
+function newPeer(id){const pr=id?new Peer(id,{debug:0}):new Peer({debug:0}),g=NET.gen;
+ pr.on('disconnected',()=>{setTimeout(()=>{if(g===NET.gen&&!NET.on&&!pr.destroyed&&pr.disconnected)try{pr.reconnect()}catch(e){}},800)});return pr}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||NET.on)return;for(const pr of[NET.peer,NET.lob])if(pr&&!pr.destroyed&&pr.disconnected)try{pr.reconnect()}catch(e){}});
 function acceptHost(peer,g){peer.on('connection',cn=>{if(g!==NET.gen||NET.conn){try{cn.close()}catch(e){}return}NET.conn=cn;wire(cn,g)})}
-async function netHostRoom(){netReset();const g=NET.gen;NET.mode='room';$('#netPick').hidden=true;netMsg('Opening a room…');
+async function netHostRoom(){netReset();const g=NET.gen;NET.mode='room';$('#netPick').hidden=true;$('#netCodeTxt').textContent='';$('#netCodeBox').hidden=true;netMsg('Opening a room…');
  try{await loadPeer()}catch(e){if(g===NET.gen){$('#netPick').hidden=false;netMsg("Couldn't load online play. Check your internet.")}return}
- const tryCode=n=>{if(g!==NET.gen)return;const code=Array.from({length:5},()=>NCH[Math.floor(R()*NCH.length)]).join(''),pr=newPeer(NPFX+'r-'+code);NET.peer=pr;
-  pr.on('open',()=>{if(g!==NET.gen)return;$('#netCodeTxt').textContent=code;$('#netCodeBox').hidden=false;netMsg('Waiting for your friend to join…')});
-  pr.on('error',err=>{if(g!==NET.gen)return;if(err&&err.type==='unavailable-id'&&n<5){try{pr.destroy()}catch(e){}tryCode(n+1)}else if(!NET.on){$('#netPick').hidden=false;$('#netCodeBox').hidden=true;netMsg("Couldn't open a room. Try again.")}});
-  acceptHost(pr,g)};tryCode(0)}
+ const mk=()=>Array.from({length:5},()=>NCH[Math.floor(R()*NCH.length)]).join('');
+ const open=(code,tries,shown)=>{if(g!==NET.gen||NET.on)return;const pr=newPeer(NPFX+'r-'+code);NET.peer=pr;
+  pr.on('open',()=>{if(g!==NET.gen)return;shown=true;$('#netCodeTxt').textContent=code;$('#netCodeBox').hidden=false;netMsg('Waiting for your friend to join… keep this screen open.')});
+  pr.on('error',err=>{if(g!==NET.gen||NET.on)return;const ty=err&&err.type;
+   if(ty==='unavailable-id'){try{pr.destroy()}catch(e){}if(shown&&tries<10){netMsg('Reconnecting the room…');setTimeout(()=>open(code,tries+1,true),2500)}else if(!shown&&tries<5)open(mk(),tries+1,false);else{$('#netPick').hidden=false;$('#netCodeBox').hidden=true;netMsg("Couldn't open a room. Try again.")}}
+   else if(ty==='network'||ty==='server-error'||ty==='socket-error'||ty==='socket-closed'){if(shown)netMsg('Reconnecting the room…');setTimeout(()=>{if(g===NET.gen&&!NET.on&&!pr.destroyed&&pr.disconnected)try{pr.reconnect()}catch(e){}},2000)}});
+  acceptHost(pr,g)};
+ open(mk(),0,false)}
 async function netJoin(code,lobby){const g=NET.gen;try{await loadPeer()}catch(e){if(g===NET.gen){$('#netPick').hidden=false;netMsg("Couldn't load online play. Check your internet.")}return}
- if(g!==NET.gen)return;NET.jcode=code;NET.jslot=lobby;let pr=NET.peer;
+ if(g!==NET.gen)return;NET.jcode=code;NET.jslot=lobby;NET.jt0=Date.now();let pr=NET.peer;
  if(!pr){pr=newPeer();NET.peer=pr;pr.on('open',()=>joinGo(g));
-  pr.on('error',err=>{if(g!==NET.gen||NET.on)return;const ty=err&&err.type;if(ty==='peer-unavailable'){clearTimeout(NET.tm);if(NET.jslot)netQuickNext(NET.jslot);else{netReset();$('#netPick').hidden=false;netMsg('No room with that code.')}}
+  pr.on('error',err=>{if(g!==NET.gen||NET.on)return;const ty=err&&err.type;if(ty==='peer-unavailable'){clearTimeout(NET.tm);if(NET.jslot)netQuickNext(NET.jslot);else if(Date.now()-NET.jt0<30000){netMsg('Looking for room '+NET.jcode+'… make sure your friend has the game open on the room screen.');const c=NET.conn;NET.conn=null;try{c&&c.close()}catch(e){}setTimeout(()=>{if(g===NET.gen&&!NET.on)joinGo(g)},2000)}else{netReset();$('#netPick').hidden=false;netMsg("Couldn't find that room. Check the code, and ask your friend to keep the game open while you join.")}}
    else if(ty!=='unavailable-id'&&ty!=='disconnected'){netReset();$('#netPick').hidden=false;netMsg("Couldn't connect. Try again.")}})}
- else if(pr.open)joinGo(g)}
+ else if(pr.open)joinGo(g);else if(pr.destroyed){NET.peer=null;netJoin(code,lobby)}else if(pr.disconnected)try{pr.reconnect()}catch(e){}}
 function joinGo(g){if(g!==NET.gen)return;const lobby=NET.jslot,cn=NET.peer.connect(NPFX+(lobby?'q-'+lobby:'r-'+NET.jcode),{reliable:true,serialization:'json'});NET.conn=cn;wire(cn,g);
- clearTimeout(NET.tm);NET.tm=setTimeout(()=>{if(g===NET.gen&&!NET.on&&NET.conn===cn){if(NET.jslot)netQuickNext(NET.jslot);else{netReset();$('#netPick').hidden=false;netMsg('No answer from that room. Check the code.')}}},9000);
+ clearTimeout(NET.tm);NET.tm=setTimeout(()=>{if(g===NET.gen&&!NET.on&&NET.conn===cn){if(NET.jslot)netQuickNext(NET.jslot);else if(Date.now()-NET.jt0<30000){const c=NET.conn;NET.conn=null;try{c.close()}catch(e){}joinGo(g)}else{netReset();$('#netPick').hidden=false;netMsg("Couldn't reach that room. Ask your friend to keep the game open and try again.")}}},9000);
  cn.on('open',()=>{if(g===NET.gen&&NET.conn===cn){netMsg(lobby?'Found a player! Starting…':'Connected! Starting…');netSend(hiMsg())}})}
 function netQuickNext(slot){if(NET.on)return;clearTimeout(NET.tm);const c=NET.conn;NET.conn=null;try{c&&c.close()}catch(e){}netQuickSlot(slot+1)}
 async function netQuick(){netReset();NET.mode='quick';$('#netPick').hidden=true;netMsg('Looking for a player…');try{await loadPeer()}catch(e){$('#netPick').hidden=false;netMsg("Couldn't load online play. Check your internet.");return}netQuickSlot(1)}
 function netQuickSlot(slot){const g=NET.gen;if(slot>4){NET.jslot=0;NET.jcode='';try{NET.lob&&NET.lob.destroy()}catch(e){}NET.lob=null;netMsg('Waiting for another player…');netQuickWait(1,g);return}
  netJoin('',slot)}
 function netQuickWait(slot,g){if(g!==NET.gen)return;const lb=newPeer(NPFX+'q-'+slot);NET.lob=lb;acceptHost(lb,g);
- lb.on('open',()=>{if(g===NET.gen)netMsg('Waiting for another player… (keep this open)')});
+ lb.on('open',()=>{if(g!==NET.gen)return;netMsg('Waiting for another player… keep this screen open.');clearTimeout(NET.rq);NET.rq=setTimeout(()=>{if(g!==NET.gen||NET.on||NET.conn)return;try{lb.destroy()}catch(e){}NET.lob=null;netQuickSlot(1)},12000+R()*6000)});
  lb.on('error',err=>{if(g!==NET.gen||NET.on)return;if(err&&err.type==='unavailable-id'){try{lb.destroy()}catch(e){}NET.lob=null;if(slot<4)netQuickWait(slot+1,g);else{netMsg('Looking for a player…');netQuickSlot(1)}}})}
 function hostBegin(d){if(!Array.isArray(d.cats)||d.cats.length!==5){netLost();return}clearTimeout(NET.tm);
  NET.opp=cleanMeta(d.meta);NET.oppCats=d.cats;const hk=TM(S.team).kit;if(NET.opp.kit.toLowerCase()===hk.toLowerCase()){const k=KITS.find(x=>x.toLowerCase()!==hk.toLowerCase()&&x!=='#f4f4f4'&&x!=='#ff5d93')||'#2f6fe0';NET.opp.kit=k;NET.opp.trim=lightKit(k)?'#1c1c1c':'#ffffff';NET.oppAlt=1}else NET.oppAlt=0;NET.on=true;NET.host=true;
