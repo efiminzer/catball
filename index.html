@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="build" content="20261209230818">
+<meta name="build" content="20261209231817">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball – free cat football game</title>
 <meta name="description" content="Catball: free five-a-side football played by cats. Build your team, design jerseys, train your star cat and play online 1v1 or 2v2 with friends, right in your browser.">
@@ -98,7 +98,7 @@ kbd{font:800 12px Nunito,sans-serif;background:var(--panel);border:2px solid var
 #builder.off{display:none}
 #builder h2{font:400 clamp(26px,4vw,40px)/1.05 Bungee,sans-serif;margin:0 0 6px}
 .bgrid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;margin-top:10px}
-#tName,#sortBy{width:100%;min-height:44px;font:700 16px Nunito,sans-serif;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:transparent;color:var(--ink)}
+#tName,#sortBy,.acf input{width:100%;min-height:44px;font:700 16px Nunito,sans-serif;border:2px solid var(--line);border-radius:12px;padding:0 12px;background:transparent;color:var(--ink)}
 #sortBy{width:auto}
 .kitb{width:44px;height:44px;border-radius:50%;border:3px solid var(--line);cursor:pointer}.kitb[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--pink)}
 .picked{display:grid;gap:6px}.picked .sq{grid-template-columns:minmax(0,1fr) auto auto}
@@ -176,6 +176,7 @@ textarea{width:100%;min-height:90px;font:600 13px/1.4 ui-monospace,Menlo,monospa
 .pos.full{grid-template-columns:44px minmax(0,1fr) 62px auto}
 @media(max-width:560px){.pos.full{grid-template-columns:44px minmax(0,1fr) 62px auto;row-gap:6px}.pos.full .nm{grid-column:1/-1;grid-row:2}.pos.full .role{grid-row:1;grid-column:1}.pos.full .pnum{grid-row:1;grid-column:3}.pos.full .mini{grid-row:1;grid-column:4}}.pnum{width:58px;min-height:44px;border:2px solid var(--line);border-radius:10px;background:transparent;color:var(--ink);font:800 17px Nunito,sans-serif;text-align:center;-moz-appearance:textfield}.pnum::-webkit-inner-spin-button,.pnum::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.pnum.bad{border-color:#e5484d}
 .lobby{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}.lp{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 8px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);margin-bottom:6px}.lp b{grid-column:1}.lp span{grid-column:1;font-size:12.5px;opacity:.8}.lp .mini{grid-column:2;grid-row:1/3}.lp.me{border-color:var(--pink)}.lp.empty{border-style:dashed;opacity:.65}
+.acf{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:520px){.acf{grid-template-columns:1fr}}
 </style></head><body>
 <div class="wrap">
 <header class="top">
@@ -185,7 +186,7 @@ textarea{width:100%;min-height:90px;font:600 13px/1.4 ui-monospace,Menlo,monospa
 
 <section id="menu">
   <div>
-    <div class="nav"><button class="navb" id="goStar">My star cat</button><button class="navb alt" id="goTrain">Training ground</button><button class="navb alt" id="goShop">Shop</button><button class="navb alt" id="goJer">Jersey designer</button><button class="navb alt" id="goSave">Save &amp; load</button></div>
+    <div class="nav"><button class="navb" id="goStar">My star cat</button><button class="navb alt" id="goTrain">Training ground</button><button class="navb alt" id="goShop">Shop</button><button class="navb alt" id="goJer">Jersey designer</button><button class="navb alt" id="goSave">Account &amp; save</button></div>
     <h2>Five-a-side football, played by cats</h2>
     <p class="lead">Pick your squad, pick a rival, and chase the toy. Pass, shoot, tackle and sprint your way to the cup.</p>
     <div class="lab">Your team</div><div class="opts" id="pTeam"></div><button class="opt" id="buildBtn">+ Build your own team</button>
@@ -233,10 +234,12 @@ textarea{width:100%;min-height:90px;font:600 13px/1.4 ui-monospace,Menlo,monospa
 <div id="padToast" role="status" hidden></div>
 <button id="updBar" hidden>A new version of Catball is ready. Tap to update</button>
 <section id="saves" class="scr off">
-  <h2>Save &amp; load</h2>
-  <p class="note">Your progress saves by itself in this browser every time something changes: teams, star cat, training, fish treats, toys, record and settings. <span id="savedAt"></span></p>
+  <h2>Account &amp; save</h2>
+  <div id="acct"></div><p class="status" id="acctMsg" role="status"></p>
+  <div class="lab">On this device</div>
+  <p class="note">Your progress also saves by itself in this browser every time something changes: teams, star cat, training, fish treats, toys, record and settings. <span id="savedAt"></span></p>
   <p class="status" id="storeWarn"></p>
-  <div class="lab">Move your progress to another browser or phone</div>
+  <div class="lab">Or move your progress with a save code</div>
   <p class="note" style="margin-bottom:8px">Copy your save code here, then paste it into Catball on the other device and press Load.</p>
   <div class="row" style="justify-content:flex-start"><button class="big" id="copyCode">Copy save code</button></div>
   <textarea id="codeOut" readonly aria-label="Your save code" style="margin-top:10px"></textarea>
@@ -305,7 +308,7 @@ const LENS=[2,4,6];
 let st={};try{st=JSON.parse(localStorage.getItem('whiskercup')||'{}')}catch(e){}
 const mkS=st=>({team:st.team??0,opp:st.opp??1,diff:st.diff??1,len:st.len??1,mins:Math.min(10,Math.max(1,Math.round(+(st.mins??LENS[st.len??1])||4))),rec:st.rec||{w:0,d:0,l:0},my:st.my||null,toy:(st.owned||[]).includes(st.toy)?st.toy:'yarn',owned:st.owned||['yarn'],muted:!!st.muted,crowd:st.crowd??true,treats:st.treats??100,star:st.star?Object.assign(st.star,{s:st.star.s.length<5?[...st.star.s,45]:st.star.s}):null,boost:st.boost||{},jer:st.jer||null,ownJ:st.ownJ||[],savedAt:st.savedAt||0});
 const S=mkS(st);
-const save=()=>{S.savedAt=Date.now();try{localStorage.setItem('whiskercup',JSON.stringify(S))}catch(e){}};
+const save=()=>{S.savedAt=Date.now();try{localStorage.setItem('whiskercup',JSON.stringify(S))}catch(e){}try{cloudSoon()}catch(e){}};
 const hyp=Math.hypot,cl=(v,a,b)=>v<a?a:v>b?b:v,R=Math.random,dst=(a,b)=>hyp(a.x-b.x,a.y-b.y);
 const cv=$('#cv'),ctx=cv.getContext('2d'),pv=$('#pv'),pctx=pv.getContext('2d');let c=ctx;
 let G=null,state='menu',ctrl=null;
@@ -1409,9 +1412,50 @@ $('#copyCode').onclick=()=>{const v=$('#codeOut').value;const done=()=>$('#saveM
 $('#loadCode').onclick=()=>{try{const v=$('#codeIn').value.trim().replace(/^CATBALL1:/,''),d=JSON.parse(decodeURIComponent(escape(atob(v))));if(!d||typeof d!=='object'||!d.rec)throw 0;
  for(const k of Object.keys(S))delete S[k];Object.assign(S,mkS(d));applyBoosts();save();updTreats();updMute();renderLocker();renderSaves();$('#saveMsg').textContent='Progress loaded!'}catch(e){$('#saveMsg').textContent='That save code did not work. Check you copied all of it.'}};
 let wipeArm=0;$('#wipe').onclick=()=>{if(Date.now()-wipeArm>4000){wipeArm=Date.now();$('#saveMsg').textContent='Press Start over again within 4 seconds to erase everything.';return}
- for(const k of Object.keys(S))delete S[k];Object.assign(S,mkS({}));applyBoosts();save();updTreats();updMute();renderLocker();renderSaves();$('#saveMsg').textContent='Everything was reset.'};
+ const wasAcc=!!ACC;if(ACC)accSet(null);for(const k of Object.keys(S))delete S[k];Object.assign(S,mkS({}));applyBoosts();save();updTreats();updMute();renderLocker();renderSaves();renderAcct();$('#saveMsg').textContent=wasAcc?'Everything on this device was reset and you were logged out. Your account still has its saved progress.':'Everything was reset.'};
 $('#savesBack').onclick=()=>show('menu');
-$('#goStar').onclick=()=>{sd=null;show('star');renderStar()};$('#goTrain').onclick=()=>{show('train');renderTrain()};$('#goSave').onclick=()=>{show('saves');renderSaves()};$('#goShop').onclick=()=>{shopSure=null;shopTab='balls';show('shop');renderShop()};$('#goJer').onclick=()=>{show('jersey');renderJersey()};
+/* accounts: name + password, progress kept online */
+const SBU='https://djcbjsvfrzqugvfkbakq.supabase.co',SBK='sb_publishable_CQu4dl2QBN7TxesCXKg8MQ_pE5X7LMk',AK='catball_acct';
+let ACC=null;try{ACC=JSON.parse(localStorage.getItem(AK)||'null')}catch(e){}
+function accSet(a){ACC=a;try{a?localStorage.setItem(AK,JSON.stringify(a)):localStorage.removeItem(AK)}catch(e){}updAcctBtn()}
+const unOk=n=>/^[A-Za-z0-9_]{3,20}$/.test(n),unMail=n=>n.toLowerCase()+'@players.catball.invalid';
+async function sbAuth(path,body){const r=await fetch(SBU+'/auth/v1/'+path,{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify(body)});const d=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign({st:r.status},d);return d}
+function sess(d,name){accSet({name,at:d.access_token,rt:d.refresh_token,exp:Date.now()+((d.expires_in||3600)-120)*1000,cloudAt:ACC&&ACC.name===name?ACC.cloudAt:0})}
+async function tok(){if(!ACC)throw {st:0};if(Date.now()<ACC.exp)return ACC.at;try{sess(await sbAuth('token?grant_type=refresh_token',{refresh_token:ACC.rt}),ACC.name)}catch(e){if(e&&e.st>=400&&e.st<500){accSet(null);acctMsg('Please log in to your account again.')}throw e}return ACC.at}
+async function cloudPut(){const at=await tok(),r=await fetch(SBU+'/rest/v1/saves?on_conflict=user_id',{method:'POST',keepalive:true,headers:{apikey:SBK,Authorization:'Bearer '+at,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:JSON.stringify({name:ACC.name,data:S,updated_at:new Date().toISOString()})});if(!r.ok)throw {st:r.status};ACC.cloudAt=Date.now();accSet(ACC)}
+async function cloudGet(){const at=await tok(),r=await fetch(SBU+'/rest/v1/saves?select=data,updated_at',{headers:{apikey:SBK,Authorization:'Bearer '+at}});if(!r.ok)throw {st:r.status};const a=await r.json();return a[0]||null}
+let cloudT=0,cloudBusy=false,cloudErr=false;
+function cloudSoon(){if(!ACC)return;clearTimeout(cloudT);cloudT=setTimeout(cloudNow,3000)}
+async function cloudNow(){clearTimeout(cloudT);if(!ACC)return;if(cloudBusy){cloudSoon();return}cloudBusy=true;try{await cloudPut();cloudErr=false}catch(e){cloudErr=!!ACC}cloudBusy=false;renderAcct()}
+function applySave(d){for(const k of Object.keys(S))delete S[k];Object.assign(S,mkS(d));applyBoosts();try{localStorage.setItem('whiskercup',JSON.stringify(S))}catch(e){}updTreats();updMute();renderLocker();if(!$('#menu').classList.contains('off'))renderMenu()}
+async function cloudPull(){if(!ACC||cloudBusy)return;try{const row=await cloudGet();if(row&&row.data&&row.data.rec&&(+row.data.savedAt||0)>(+S.savedAt||0)+1000){applySave(row.data);padToast('Loaded your newest progress from your account')}else if(!row||(+S.savedAt||0)>(+(row.data&&row.data.savedAt)||0)+1000)cloudSoon()}catch(e){}}
+function acctMsg(m){const el=$('#acctMsg');if(el)el.textContent=m}
+function updAcctBtn(){const b=$('#goSave');if(b)b.textContent=ACC?'👤 '+ACC.name:'Account & save'}
+function renderAcct(){const el=$('#acct');if(!el)return;
+ if(ACC){const t=ACC.cloudAt?new Date(ACC.cloudAt).toLocaleString():'not yet';el.innerHTML=`<p class="note">You're logged in as <b>${esc(ACC.name)}</b>. Your progress saves to your account by itself, so you can log in on any phone or computer and carry on.</p><p class="note">Last saved to your account: ${esc(t)}${cloudErr?' · <span style="color:var(--pink)">couldn\'t reach your account, will try again</span>':''}</p><div class="row" style="justify-content:flex-start;margin-top:8px"><button class="big" id="accNow">Save now</button><button class="big alt" id="accOut">Log out</button></div>`}
+ else el.innerHTML=`<p class="note">Make an account to keep your progress safe and play it on any phone or computer. Just a name and a password, no email.</p>
+ <div class="acf"><input id="accName" placeholder="Account name" autocomplete="username" autocapitalize="off" spellcheck="false" maxlength="20" aria-label="Account name"><input id="accPw" type="password" placeholder="Password (6+ letters)" autocomplete="current-password" maxlength="72" aria-label="Password"></div>
+ <div class="row" style="justify-content:flex-start;margin-top:10px"><button class="big" id="accUp">Create account</button><button class="big alt" id="accIn">Log in</button></div>
+ <p class="note">Write your password down somewhere safe: without an email it can't be reset.</p>`}
+async function acctGo(make){const n=$('#accName').value.trim(),pw=$('#accPw').value;
+ if(!unOk(n)){acctMsg('Names are 3 to 20 letters, numbers or _ (no spaces).');return}if(pw.length<6){acctMsg('Passwords need at least 6 letters or numbers.');return}
+ const bs=[$('#accUp'),$('#accIn')];bs.forEach(b=>b.disabled=true);acctMsg(make?'Creating your account…':'Logging in…');
+ try{if(make){const d=await sbAuth('signup',{email:unMail(n),password:pw});if(!d.access_token)throw {msg:'no session'};sess(d,n);await cloudPut();renderAcct();acctMsg('Account created! Your progress is saved to it.')}
+  else{sess(await sbAuth('token?grant_type=password',{email:unMail(n),password:pw}),n);const row=await cloudGet();
+   if(row&&row.data&&row.data.rec){applySave(row.data);renderAcct();acctMsg('Welcome back, '+n+'! Your progress is loaded.')}else{await cloudPut();renderAcct();acctMsg('Logged in. Your progress is saved to your account.')}}}
+ catch(e){const c=e&&(e.error_code||e.code);if(!ACC||make)accSet(null);renderAcct();
+  acctMsg(c==='user_already_exists'?'That name is taken. Pick another, or log in if it\'s yours.':c==='invalid_credentials'?'Wrong name or password.':c==='weak_password'?'That password is too easy to guess. Try a longer one.':e&&e.st===429?'Too many tries. Wait a minute and try again.':"Couldn't reach the account server. Check your internet and try again.");
+  const ni=$('#accName');if(ni){ni.value=n}}
+ bs.forEach(b=>b&&(b.disabled=false))}
+$('#acct').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.id==='accUp')acctGo(true);else if(b.id==='accIn')acctGo(false);
+ else if(b.id==='accNow'){acctMsg('Saving…');cloudNow().then(()=>acctMsg(cloudErr?"Couldn't reach your account. Check your internet.":'Saved to your account.'))}
+ else if(b.id==='accOut'){cloudNow().finally(()=>{accSet(null);renderAcct();acctMsg('Logged out. Your progress stays on this device too.')})}});
+$('#acct').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='accPw'){e.preventDefault();acctGo(false)}});
+document.addEventListener('visibilitychange',()=>{if(!ACC)return;if(document.visibilityState==='hidden'){if(cloudT)cloudNow()}else cloudPull()});
+updAcctBtn();if(ACC)cloudPull();
+
+$('#goStar').onclick=()=>{sd=null;show('star');renderStar()};$('#goTrain').onclick=()=>{show('train');renderTrain()};$('#goSave').onclick=()=>{show('saves');renderSaves();renderAcct();acctMsg('')};$('#goShop').onclick=()=>{shopSure=null;shopTab='balls';show('shop');renderShop()};$('#goJer').onclick=()=>{show('jersey');renderJersey()};
 setInterval(()=>{if(S.star&&!$('#star').classList.contains('off')&&!sd&&!TG){const e=S.star.energy;tickEnergy();if(S.star.energy!==e)renderStar()}},5000);
 
 applyBoosts();updTreats();updMute();renderMenu();renderLocker();requestAnimationFrame(loop);
