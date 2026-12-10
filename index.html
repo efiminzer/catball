@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="build" content="20261209235846">
+<meta name="build" content="20261210132745">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball – free cat football game</title>
 <meta name="description" content="Catball: free five-a-side football played by cats. Build your team, design jerseys, train your star cat and play online 1v1 or 2v2 with friends, right in your browser.">
@@ -348,7 +348,9 @@ function updMute(){$('#mute').textContent=S.muted?'Sound off':'Sound on';$('#cro
 /* ---------- match setup ---------- */
 const numOk=v=>{const n=+v;return v!==''&&Number.isInteger(n)&&n>=1&&n<=99?n:0};
 function numFix(a){const s=a.find(p=>p.cid===99),n=S.star&&numOk(S.star.num);if(s&&n){const o=a.find(p=>p!==s&&p.num===n);if(o)o.num=s.num;s.num=n;s.t=Object.assign({},s.t,{jn:1})}return a}
-function mkTeam(ti,side){const a=mkTeam0(ti,side),m=S.my;if(ti===TEAMS.length&&m&&m.nums&&m.nums.some(Boolean)){const mp={};(m.slots||[]).forEach((id,i)=>{const n=numOk(m.nums[i]);if(id!=null&&n)mp[id]=n});const def=[1,4,5,9,10];a.forEach(p=>{if(mp[p.cid]){p.num=mp[p.cid];p.t=Object.assign({},p.t,{jn:1})}});a.forEach((p,i)=>{if(!mp[p.cid]&&a.some(q=>q!==p&&q.num===p.num))p.num=def.find(d=>!a.some(q=>q.num===d))||p.num});return a}return numFix(a)}
+function celFix(a){const s=a.find(p=>p.cid===99);if(s&&S.star&&S.star.cel)s.t=Object.assign({},s.t,{cel:S.star.cel});return a}
+function mkTeam(ti,side){return celFix(mkTeam1(ti,side))}
+function mkTeam1(ti,side){const a=mkTeam0(ti,side),m=S.my;if(ti===TEAMS.length&&m&&m.nums&&m.nums.some(Boolean)){const mp={};(m.slots||[]).forEach((id,i)=>{const n=numOk(m.nums[i]);if(id!=null&&n)mp[id]=n});const def=[1,4,5,9,10];a.forEach(p=>{if(mp[p.cid]){p.num=mp[p.cid];p.t=Object.assign({},p.t,{jn:1})}});a.forEach((p,i)=>{if(!mp[p.cid]&&a.some(q=>q!==p&&q.num===p.num))p.num=def.find(d=>!a.some(q=>q.num===d))||p.num});return a}return numFix(a)}
 function mkTeam0(ti,side){const T=TM(ti);
  return [['gk',PL+24,CY],['def',300,240],['def',300,510],['fwd',520,290],['fwd',520,460]].map(([role,x,y],i)=>{const hx=side?W-x:x;
   return {team:side,role,hx,hy:y,x:hx,y,vx:0,vy:0,dir:side?Math.PI:0,cool:0,tackle:-30,think:0,touch:-1,hold:0,phase:R()*6,num:[1,4,5,9,10][i],cid:T.squad[i].id,name:T.squad[i].name,sp:T.squad[i].sp,spCd:300,zoom:0,dizzy:0,pounce:0,wall:0,save:0,magnet:0,t:Object.assign({kit:T.kit,trim:T.trim,jp:T.jp||'',jn:T.jn||0},T.squad[i].look),st:stv(T.squad[i])}})}
@@ -539,7 +541,7 @@ function rec(){const H0=G.hist||(G.hist=[]),b=G.ball;H0.push({P:G.P.map(p=>[p.x,
 function goal(side){const b=G.ball,s=b.last&&b.last.team===side?b.last:null;G.score[side]++;if(s&&s.cid===99&&side===0)G.starGoals=(G.starGoals||0)+1;
  G.msg=s?`${s.name} scores!`:'Own goal!';G.og=s?null:(b.last&&b.last.name);G.side=side;G.celeb=1;G.cut={ph:'goal',t:0,rt:0,bars:0};$('#skipBtn').hidden=false;document.body.classList.add('cut');state='goal';b.owner=null;clearInp();startCel(side,s);G.shake=14;updBoard();snd('meow');swell(.16,3.2);sing(side,1.3,.9);G.chantT=60*25}
 const CELS=[['zoomies','Zoomies lap!'],['pile','Cat pile!'],['spin','Tail spin!'],['dance','Dance party!'],['slide','Belly slide!'],['nap','Victory nap!']];
-function startCel(side,s){const team=G.P.filter(p=>p.team===side);s=s||team.find(p=>p.role==='fwd');let i;do{i=Math.floor(R()*CELS.length)}while(CELS.length>1&&i===G.lastCel);G.lastCel=i;
+function startCel(side,s){const team=G.P.filter(p=>p.team===side);s=s||team.find(p=>p.role==='fwd');let i=CELS.findIndex(c=>s&&s.t&&c[0]===s.t.cel);if(i<0){do{i=Math.floor(R()*CELS.length)}while(CELS[i][0]==='zoomies'||i===G.lastCel)}G.lastCel=i;
  const cx=cl(s.x,PL+170,PR-170),cy=cl(s.y,PT+130,PB-130),dir=s.y<CY?1:-1;
  G.cel={type:CELS[i][0],name:CELS[i][1],s,t:0,cx,cy,sx:(side?-1:1)*-.55,sy:dir*.85};G.skid=[];G.fights=[];for(const p of G.P){p.slide=0;p.sl=null;p.pj=0;p.pz=0;p.ghost=0;p.brawl=0}
  const kit=teamMeta(side).kit;G.conf=[];for(let k=0;k<70;k++){const a=R()*7,v=2+R()*7;G.conf.push({x:s.x,y:s.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,col:[kit,'#ffcf3a','#ffffff',kit][k%4],r:R()*7,life:90+R()*80})}}
@@ -1344,6 +1346,31 @@ let TG=null;
 function miniGame(title,sub,cb){TG={pos:0,dir:1,cb,done:false};$('#tgT').textContent=title;$('#tgS').textContent=sub;$('#tgR').textContent='';$('#tgGo').textContent='Go!';$('#ovTrain').classList.add('on');$('#tgGo').focus()}
 function tgPress(){if(!TG)return;if(TG.done){$('#ovTrain').classList.remove('on');TG=null;return}const d=Math.abs(TG.pos-.5),q=d<.06?3:d<.16?2:1;TG.done=true;$('#tgR').textContent=(q===3?'Perfect! ':q===2?'Good! ':'So-so. ')+TG.cb(q);$('#tgGo').textContent='Done';snd(q===3?'special':'trap')}
 $('#tgGo').onclick=tgPress;
+/* signature celebration (Zoomies lap can only belong to one player in the world) */
+const celName=k=>{const c=CELS.find(x=>x[0]===k);return c?c[1].replace(/!$/,''):''};
+let zOwn={st:'?',name:''};
+function myUid(){try{return JSON.parse(atob(ACC.at.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).sub}catch(e){return null}}
+async function zoomOwner(){const r=await fetch(SBU+'/rest/v1/claims?item=eq.cel:zoomies&select=name,user_id',{headers:{apikey:SBK}});if(!r.ok)throw 0;const o=(await r.json())[0]||null;
+ zOwn=!o?{st:'free',name:''}:{st:ACC&&o.user_id===myUid()?'me':'other',name:String(o.name||'another player').slice(0,20)};return zOwn}
+function celOpts(t){const z=zOwn,zl=z.st==='free'?' (free! only 1 player can own it)':z.st==='me'?' (yours)':z.st==='other'?` (owned by ${z.name})`:' (only 1 player can own it)';
+ return `<option value="">Random (a different one each goal)</option>`+CELS.map(c=>c[0]==='zoomies'?`<option value="zoomies" ${t.cel==='zoomies'?'selected':''} ${z.st==='other'?'disabled':''}>⭐ ${esc(celName('zoomies'))}${esc(zl)}</option>`:`<option value="${c[0]}" ${t.cel===c[0]?'selected':''}>${esc(celName(c[0]))}</option>`).join('')}
+let celArm=0;
+function celUI(t){const sel=$('#sCel'),h=$('#sCelH');if(!sel)return;
+ const hint=m=>{h.textContent=m||(t.cel?`${t.name} does the ${celName(t.cel)} after every goal it scores.`:`${t.name} picks a random celebration after each goal.`)};
+ const redraw=()=>{sel.innerHTML=celOpts(t);sel.value=t.cel||''};hint();
+ zoomOwner().then(z=>{if(t.cel==='zoomies'&&z.st!=='me'){t.cel='';save();hint(z.st==='other'&&!ACC?`Zoomies lap belongs to the account ${z.name}. Log in to that account under Account & save to use it.`:z.st==='other'?`${z.name} owns Zoomies lap now, so ${t.name} is back to random celebrations.`:`Zoomies lap isn't yours any more, so ${t.name} is back to random celebrations.`)}redraw()}).catch(()=>{});
+ sel.onchange=async()=>{const v=sel.value,old=t.cel||'';
+  if(v==='zoomies'){if(!ACC){sel.value=old;hint('To own Zoomies lap you need an account: make one or log in under Account & save, then come back.');return}
+   sel.disabled=true;hint('Claiming Zoomies lap…');
+   try{const at=await tok(),r=await fetch(SBU+'/rest/v1/claims',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+at,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({item:'cel:zoomies'})});
+    const z=r.ok?{st:'me'}:r.status===409?await zoomOwner():null;
+    if(z&&z.st==='me'){zOwn={st:'me',name:ACC.name};t.cel='zoomies';save();redraw();hint(`Zoomies lap is yours! Nobody else can use it while ${t.name} has it.`);snd('meow')}
+    else if(z){redraw();hint(`Too late: ${z.name} already owns Zoomies lap.`)}else throw 0}
+   catch(e){sel.value=old;hint("Couldn't reach the server. Check your internet and try again.")}
+   sel.disabled=false;return}
+  if(old==='zoomies'&&Date.now()-celArm>6000){celArm=Date.now();sel.value='zoomies';hint('If you switch, you give up Zoomies lap and someone else can take it. Pick again within 6 seconds to switch.');return}
+  t.cel=v;save();hint();
+  if(old==='zoomies'&&ACC){try{const at=await tok();await fetch(SBU+'/rest/v1/claims?item=eq.cel:zoomies',{method:'DELETE',headers:{apikey:SBK,Authorization:'Bearer '+at}});zOwn={st:'free',name:''};redraw();hint(`You gave up Zoomies lap. ${t.name} now does the ${v?celName(v):'random celebrations'}.`)}catch(e){}}}}
 /* star cat */
 let sd=null;
 function chips(items,cur,attr,label){return items.map((it,i)=>`<button class="opt" data-${attr}="${i}" aria-pressed="${cur===i}">${label(it,i)}</button>`).join('')}
@@ -1373,7 +1400,7 @@ function renderStar(){const box=$('#star');tickEnergy();
  const t=S.star,inLvl=t.xp%100,mins=Math.ceil((100-t.energy)*30/60),tr=t.energy<20?'Too tired to train: rest a bit.':t.hunger<20?'Too hungry to train: feed your cat.':'';
  box.innerHTML=`<h2>${esc(t.name)}</h2><p class="note">Your star cat · Level ${t.lvl} · special move: ${MOVES[t.move]}</p>
  <div class="sgrid"><div><div class="sprev"><canvas id="starCv"></canvas></div><div class="row" style="justify-content:flex-start;margin-top:10px"><button class="big alt" id="sEdit">Change look</button><button class="big alt" id="sBack">Back to menu</button></div>
- <label class="tog"><input type="checkbox" id="sIn" ${t.inTeam?'checked':''}> Play ${esc(t.name)} for the club I pick (replaces its last attacker). For My Evil Cats, put ${esc(t.name)} in a position in the team builder.</label><label class="lab" for="sNumM" style="display:block">Jersey number</label><div class="minrow"><input id="sNumM" type="number" min="1" max="99" inputmode="numeric" placeholder="1–99" value="${t.num||''}" style="width:96px;min-height:44px;font:800 20px Nunito,sans-serif;text-align:center;border:2px solid var(--pink);border-radius:12px;background:transparent;color:var(--ink)"><span class="minhint" id="sNumMH" style="margin:0">Any number from 1 to 99. It shows on the back of the jersey.</span></div></div><div>
+ <label class="tog"><input type="checkbox" id="sIn" ${t.inTeam?'checked':''}> Play ${esc(t.name)} for the club I pick (replaces its last attacker). For My Evil Cats, put ${esc(t.name)} in a position in the team builder.</label><label class="lab" for="sNumM" style="display:block">Jersey number</label><div class="minrow"><input id="sNumM" type="number" min="1" max="99" inputmode="numeric" placeholder="1–99" value="${t.num||''}" style="width:96px;min-height:44px;font:800 20px Nunito,sans-serif;text-align:center;border:2px solid var(--pink);border-radius:12px;background:transparent;color:var(--ink)"><span class="minhint" id="sNumMH" style="margin:0">Any number from 1 to 99. It shows on the back of the jersey.</span></div><label class="lab" for="sCel" style="display:block">Signature goal celebration</label><select id="sCel" style="width:100%;min-height:44px;font:700 16px Nunito,sans-serif;border:2px solid var(--pink);border-radius:12px;padding:0 10px;background:transparent;color:var(--ink)">${celOpts(t)}</select><p class="note" id="sCelH" style="margin-top:6px"></p></div><div>
  <div class="meter xp"><span>Level ${t.lvl}</span><span class="bar"><i style="width:${inLvl}%"></i></span><span>${inLvl}/100 XP</span></div>
  <div class="meter hu"><span>Hunger</span><span class="bar"><i style="width:${t.hunger}%"></i></span><span>${t.hunger}%</span></div>
  <div class="meter"><span>Energy</span><span class="bar"><i style="width:${t.energy}%"></i></span><span>${t.energy}%</span></div>
@@ -1390,7 +1417,7 @@ function renderStar(){const box=$('#star');tickEnergy();
   if(d.food!==undefined){const f=FOODS[+d.food];S.treats-=f.c;t.hunger=Math.min(100,t.hunger+f.h);if(f.f)t.feast=true;const lv=f.x?addXp(f.x):'';save();updTreats();renderStar();$('#sMsg').textContent=`${esc(t.name)} ate the ${f.n.toLowerCase()}. Yum!${lv}`;snd('trap');return}
   if(d.drill!==undefined){const i=+d.drill;miniGame(DRILLS[i],`${t.name} is training ${STN[i].toLowerCase()}.`,q=>{const g=gain(t.s[i],q);t.s[i]=Math.min(99,t.s[i]+g);t.energy-=20;t.hunger=Math.max(0,t.hunger-10);if(t.energy<100&&t.energy+20>=100)t.eTime=Date.now();const lv=addXp(10);save();renderStar();return `${STN[i]} +${g} (now ${t.s[i]}). +10 XP.${lv}`})}};
  $('#sIn').onchange=e=>{t.inTeam=e.target.checked;save()};
- $('#sNumM').oninput=e=>{const v=numOk(e.target.value);if(v){t.num=v;save()}$('#sNumMH').textContent=v?`${t.name} wears number ${v}.`:e.target.value===''?'Any number from 1 to 99. It shows on the back of the jersey.':'Pick a whole number from 1 to 99.'}}
+ celUI(t);$('#sNumM').oninput=e=>{const v=numOk(e.target.value);if(v){t.num=v;save()}$('#sNumMH').textContent=v?`${t.name} wears number ${v}.`:e.target.value===''?'Any number from 1 to 99. It shows on the back of the jersey.':'Pick a whole number from 1 to 99.'}}
 function drawStar(t){const cv2=$('#starCv');if(!cv2||!cv2.clientWidth)return;const dpr=sizeCanvas(cv2),w=cv2.clientWidth,prev=c;c=cv2.getContext('2d');
  c.setTransform(dpr,0,0,dpr,0,0);for(let i=0;i<6;i++){c.fillStyle=i%2?'#2e8c48':'#36a253';c.fillRect(i*w/6,0,w/6+1,w)}
  let L;if(sd){L={fur:FURS[sd.fur],fur2:FURS2[sd.fur2],pat:sd.pat,acc:ACCS[sd.acc][0],eye:EYES[sd.eye],sz:SIZES[sd.sz][0]}}else if(S.star){const x=S.star;L={fur:x.fur,fur2:x.fur2,pat:x.pat,acc:x.acc,eye:x.eye,sz:x.sz}}else{c=prev;return}
@@ -1455,6 +1482,7 @@ $('#acct').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 $('#acct').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='accPw'){e.preventDefault();acctGo(false)}});
 document.addEventListener('visibilitychange',()=>{if(!ACC)return;if(document.visibilityState==='hidden'){if(cloudT)cloudNow()}else cloudPull()});
 updAcctBtn();if(ACC)cloudPull();
+setTimeout(()=>{if(S.star&&S.star.cel==='zoomies')zoomOwner().then(z=>{if(z.st!=='me'&&S.star.cel==='zoomies'){S.star.cel='';save()}}).catch(()=>{})},2500);
 
 $('#goStar').onclick=()=>{sd=null;show('star');renderStar()};$('#goTrain').onclick=()=>{show('train');renderTrain()};$('#goSave').onclick=()=>{show('saves');renderSaves();renderAcct();acctMsg('')};$('#goShop').onclick=()=>{shopSure=null;shopTab='balls';show('shop');renderShop()};$('#goJer').onclick=()=>{show('jersey');renderJersey()};
 setInterval(()=>{if(S.star&&!$('#star').classList.contains('off')&&!sd&&!TG){const e=S.star.energy;tickEnergy();if(S.star.energy!==e)renderStar()}},5000);
