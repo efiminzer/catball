@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="build" content="20261210132745">
+<meta name="build" content="20261210190646">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball – free cat football game</title>
 <meta name="description" content="Catball: free five-a-side football played by cats. Build your team, design jerseys, train your star cat and play online 1v1 or 2v2 with friends, right in your browser.">
@@ -348,7 +348,8 @@ function updMute(){$('#mute').textContent=S.muted?'Sound off':'Sound on';$('#cro
 /* ---------- match setup ---------- */
 const numOk=v=>{const n=+v;return v!==''&&Number.isInteger(n)&&n>=1&&n<=99?n:0};
 function numFix(a){const s=a.find(p=>p.cid===99),n=S.star&&numOk(S.star.num);if(s&&n){const o=a.find(p=>p!==s&&p.num===n);if(o)o.num=s.num;s.num=n;s.t=Object.assign({},s.t,{jn:1})}return a}
-function celFix(a){const s=a.find(p=>p.cid===99);if(s&&S.star&&S.star.cel)s.t=Object.assign({},s.t,{cel:S.star.cel});return a}
+function zoomMine(){try{return !!ACC&&zOwn.st!=='other'&&zOwn.st!=='free'}catch(e){return false}}
+function celFix(a){const s=a.find(p=>p.cid===99),c=S.star&&S.star.cel;if(s&&c&&(c!=='zoomies'||zoomMine()))s.t=Object.assign({},s.t,{cel:c});return a}
 function mkTeam(ti,side){return celFix(mkTeam1(ti,side))}
 function mkTeam1(ti,side){const a=mkTeam0(ti,side),m=S.my;if(ti===TEAMS.length&&m&&m.nums&&m.nums.some(Boolean)){const mp={};(m.slots||[]).forEach((id,i)=>{const n=numOk(m.nums[i]);if(id!=null&&n)mp[id]=n});const def=[1,4,5,9,10];a.forEach(p=>{if(mp[p.cid]){p.num=mp[p.cid];p.t=Object.assign({},p.t,{jn:1})}});a.forEach((p,i)=>{if(!mp[p.cid]&&a.some(q=>q!==p&&q.num===p.num))p.num=def.find(d=>!a.some(q=>q.num===d))||p.num});return a}return numFix(a)}
 function mkTeam0(ti,side){const T=TM(ti);
@@ -969,11 +970,11 @@ function cleanCat(o){o=o||{};const sp=o.sp||{},st=o.st||{},t=o.t||{},tt={},s2={}
  for(const k in t){const v=t[k];if(typeof v==='string')tt[k]=v.slice(0,40);else if(typeof v==='number')tt[k]=cl(v,0,9)}if('sz' in tt)tt.sz=cl(+tt.sz||1,.8,1.25);
  for(const k in st)s2[k]=cl(+st[k]||0,0,1.2);
  return {cid:+o.cid|0,num:numOk(o.num),name:String(o.name||'Cat').slice(0,24),sp:{n:String(sp.n||'Special').slice(0,30),type:SPT.includes(sp.type)?sp.type:'rocket'},t:tt,st:s2}}
-function netTeam(){return mkTeam(S.team,1).map((p,i)=>{const o=cleanCat(NET.oppCats[i]);return Object.assign(p,{num:o.num||p.num,cid:o.cid===99?199:o.cid,ocid:o.cid,name:NET.mode==='quick'&&o.cid===99?'Rival star':o.name,sp:o.sp,t:NET.oppAlt?Object.assign({},o.t,{kit:NET.opp.kit,trim:NET.opp.trim,jp:'stripe'}):o.t,st:o.st})})}
-function hiMsg(){const T=TM(S.team);return {t:'hi',v:1,meta:{n:T.n,kit:T.kit,trim:T.trim,fur:T.fur},cats:mkTeam(S.team,0).map(p=>({cid:p.cid,num:p.num,name:p.name,sp:p.sp,t:p.t,st:p.st}))}}
+function netTeam(){return mkTeam(S.team,1).map((p,i)=>{const o=cleanCat(NET.oppCats[i]);if(o.t.cel==='zoomies'&&!(NET.oppAcc&&zOwn.name&&zOwn.name.toLowerCase()===NET.oppAcc))delete o.t.cel;return Object.assign(p,{num:o.num||p.num,cid:o.cid===99?199:o.cid,ocid:o.cid,name:NET.mode==='quick'&&o.cid===99?'Rival star':o.name,sp:o.sp,t:NET.oppAlt?Object.assign({},o.t,{kit:NET.opp.kit,trim:NET.opp.trim,jp:'stripe'}):o.t,st:o.st})})}
+function hiMsg(){const T=TM(S.team);return {t:'hi',v:1,acc:(()=>{try{return ACC?ACC.name:''}catch(e){return ''}})(),meta:{n:T.n,kit:T.kit,trim:T.trim,fur:T.fur},cats:mkTeam(S.team,0).map(p=>({cid:p.cid,num:p.num,name:p.name,sp:p.sp,t:p.t,st:p.st}))}}
 function wire(cn,g){const mine=()=>g===NET.gen&&(NET.ph&&NET.pend.includes(cn)||NET.conn===cn||NET.pc===cn||!!(NET.party&&NET.party.cn===cn));ndb('link '+String(cn.peer||'').replace(NPFX,''));cn.on('open',()=>ndb('link open'));cn.on('close',()=>ndb('link closed'));cn.on('error',e=>ndb('link error: '+(e&&e.type||e)));const pcw=()=>{const pc=cn.peerConnection;if(!pc){setTimeout(pcw,200);return}pc.addEventListener('iceconnectionstatechange',()=>{ndb('net '+pc.iceConnectionState);if(pc.iceConnectionState==='connected')pc.getStats().then(st=>{let pair=null;st.forEach(r=>{if(r.type==='transport'&&r.selectedCandidatePairId)pair=st.get(r.selectedCandidatePairId)});if(!pair)st.forEach(r=>{if(r.type==='candidate-pair'&&r.nominated&&r.state==='succeeded')pair=r});const lc=pair&&st.get(pair.localCandidateId);NET.via=lc&&lc.candidateType==='relay'?'relay':'direct';ndb('via '+NET.via)}).catch(()=>{})})};pcw();cn.on('data',d=>{if(mine())try{netData(d,cn)}catch(e){console.error(e)}});const lost=()=>{if(!mine())return;if(mmLost(cn,g))return;if(!NET.on&&NET.jslot)netQuickNext(NET.jslot);else netLost()};cn.on('close',lost);cn.on('error',lost)}
 function netLost(){if(NET.on){const pm=NET.mode==='mm2';netReset();goMenu();padToast(pm?'The match ended: the host left':'Your opponent left the game')}else if($('#ovNet').classList.contains('on')){const m=NET.mode;netReset();$('#netPick').hidden=false;$('#netCodeBox').hidden=true;netMsg(m==='quick'?'Lost the connection. Try Quick match again.':'Lost the connection. Try again.')}}
-function openNet(){NDBG.length=0;ndbT=0;$('#netDbg').textContent='';netReset();$('#netPick').hidden=false;$('#netCodeBox').hidden=true;$('#netLobby').hidden=true;$('#netLobby').innerHTML='';netMsg('');$('#ovNet').classList.add('on')}
+function openNet(){zoomOwner().catch(()=>{});NDBG.length=0;ndbT=0;$('#netDbg').textContent='';netReset();$('#netPick').hidden=false;$('#netCodeBox').hidden=true;$('#netLobby').hidden=true;$('#netLobby').innerHTML='';netMsg('');$('#ovNet').classList.add('on')}
 function closeNet(){netReset();$('#ovNet').classList.remove('on')}
 const TU='32b10f617b150a019c5c3d52',TC='jQ5cHI8eTe9LB3ud',ICE=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.relay.metered.ca:80'},...['turn:global.relay.metered.ca:80','turn:global.relay.metered.ca:80?transport=tcp','turn:global.relay.metered.ca:443','turns:global.relay.metered.ca:443?transport=tcp'].map(urls=>({urls,username:TU,credential:TC}))];
 const POPT=()=>({debug:0,config:{iceServers:ICE,iceTransportPolicy:/[?&]relayonly/.test(location.search)?'relay':'all'}});
@@ -1013,7 +1014,7 @@ function netQuickWait(slot,g){if(g!==NET.gen)return;const lb=newPeer(NPFX+'q-'+s
  lb.on('error',err=>{if(g!==NET.gen||NET.on)return;if(err&&err.type==='unavailable-id'){try{lb.destroy()}catch(e){}NET.lob=null;if(slot<4)netQuickWait(slot+1,g);else{netMsg('Looking for a player…');netQuickSlot(1)}}})}
 function hostBegin(d){if(!Array.isArray(d.cats)||d.cats.length!==5){netLost();return}clearTimeout(NET.tm);
  NET.R=[{cn:NET.conn,side:1,cap:true,lab:'P2',hi:d,rdy:false,inp:mkInp(),h:mkH(),ctrl:null}];beginMatch(d)}
-function beginMatch(d){NET.opp=cleanMeta(d.meta);NET.oppCats=d.cats;const hk=TM(S.team).kit;if(NET.opp.kit.toLowerCase()===hk.toLowerCase()){const k=KITS.find(x=>x.toLowerCase()!==hk.toLowerCase()&&x!=='#f4f4f4'&&x!=='#ff5d93')||'#2f6fe0';NET.opp.kit=k;NET.opp.trim=lightKit(k)?'#1c1c1c':'#ffffff';NET.oppAlt=1}else NET.oppAlt=0;NET.on=true;NET.host=true;
+function beginMatch(d){NET.opp=cleanMeta(d.meta);NET.oppCats=d.cats;NET.oppAcc=String(d.acc||'').slice(0,20).toLowerCase();const hk=TM(S.team).kit;if(NET.opp.kit.toLowerCase()===hk.toLowerCase()){const k=KITS.find(x=>x.toLowerCase()!==hk.toLowerCase()&&x!=='#f4f4f4'&&x!=='#ff5d93')||'#2f6fe0';NET.opp.kit=k;NET.opp.trim=lightKit(k)?'#1c1c1c':'#ffffff';NET.oppAlt=1}else NET.oppAlt=0;NET.on=true;NET.host=true;
  for(const pr of[NET.peer,NET.lob])try{pr&&pr.disconnect()}catch(e){}
  $('#ovNet').classList.remove('on');newMatch()}
 function netData(d,cn){if(!d||typeof d!=='object')return;const t=d.t;
