@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="build" content="20261211155604">
+<meta name="build" content="20261211160308">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball – free cat football game</title>
 <meta name="description" content="Catball: free five-a-side football played by cats. Build your team, design jerseys, train your star cat and play online 1v1 or 2v2 with friends, right in your browser.">
@@ -1406,7 +1406,7 @@ function celUI(t){const sel=$('#sCel'),h=$('#sCelH');if(!sel)return;
 /* star cat care: mood, home items, skill-point perks */
 const HOME=[{k:'bed',n:'Comfy bed',c:80,d:'Energy refills twice as fast, catnaps every 10 min'},{k:'post',n:'Scratching post',c:60,d:'Mood drops half as fast'},{k:'mouse',n:'Toy mouse',c:40,d:'Playtime gives double XP'},{k:'shelf',n:'Trophy shelf',c:120,d:'+20% XP from everything'}];
 const PERKS=[{k:'sta',n:'Endurance',max:3,c:2,d:l=>`sprint is ${l*15}% less tiring`},{k:'cd',n:'Quick special',max:3,c:2,d:l=>`special move ready ${l*12}% sooner`},{k:'shot',n:'Power shot',max:3,c:2,d:l=>`shot bar fills ${l*10}% faster`},{k:'heart',n:'Big heart',max:1,c:3,d:()=>'mood never drops below 50'}];
-const CARE=[{k:'pet',n:'Pet & cuddle',d:'+8 mood · free, once a minute',cd:()=>60e3},{k:'brush',n:'Brush fur',c:5,d:'+15 mood, +3 XP'},{k:'play',n:'Feather wand playtime',d:'+25 mood, +8 XP · costs 10 energy'},{k:'nap',n:'Catnap',d:'+35 energy · free',cd:t=>t.home.bed?600e3:1200e3},{k:'bath',n:'Bath time',c:8,d:'−10 mood (cats hate it), but shiny: +3 to all stats next match'},{k:'nip',n:'Catnip',c:15,d:'+40 mood, −10 energy (zoomies round the house)'},{k:'vet',n:'Vet check-up',c:30,d:'Full energy and mood, +20 hunger',cd:()=>3600e3}];
+const CARE=[{k:'pet',n:'Pet & cuddle',d:'+8 mood · free, every 30 min',cd:()=>1800e3},{k:'brush',n:'Brush fur',c:5,d:'+15 mood, +3 XP'},{k:'play',n:'Feather wand playtime',d:'+25 mood, +8 XP · costs 10 energy'},{k:'nap',n:'Catnap',d:'+35 energy · free',cd:t=>t.home.bed?600e3:1200e3},{k:'bath',n:'Bath time',c:8,d:'−10 mood (cats hate it), but shiny: +3 to all stats next match'},{k:'nip',n:'Catnip',c:15,d:'+40 mood, −10 energy (zoomies round the house)'},{k:'vet',n:'Vet check-up',c:30,d:'Full energy and mood, +20 hunger',cd:()=>3600e3}];
 function careInit(t){if(t.mood==null){t.mood=70;t.mTime=Date.now()}t.home=t.home||{};t.pk=t.pk||{};t.cd=t.cd||{}}
 const pkL=(p,k)=>p&&p.pk?Math.min(3,p.pk[k]|0):0;
 function addMood(t,n){t.mood=Math.max(t.pk.heart?50:0,Math.min(100,t.mood+n))}
