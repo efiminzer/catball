@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="build" content="20261210192111">
+<meta name="build" content="20261211154825">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball – free cat football game</title>
 <meta name="description" content="Catball: free five-a-side football played by cats. Build your team, design jerseys, train your star cat and play online 1v1 or 2v2 with friends, right in your browser.">
@@ -513,7 +513,7 @@ function human(p,dt){if(inp.sp&&p.spCd<=0)special(p,true);else if(inp.sp)fxText(
  const spr=inp.spr&&G.stamina>.05&&m>.1;G.stamina=cl(G.stamina+(spr?-.0065:.003)*dt,0,1);
  const sp=(spr?4.8:3.35)*(1+.14*p.st.spd)*(p.zoom>0?(mine?1.55:1.275):1)*(mine?.86+.07*p.st.dri:1);const dr=mine&&G.drib>0;if(dr){p.vx*=Math.pow(.97,dt);p.vy*=Math.pow(.97,dt)}else if(p.tackle<=0)steer(p,mx*sp,my*sp,dt,.3);
  if(mine){if(inp.drib&&G.dribCd<=0){const a=m>.1?Math.atan2(my,mx):p.dir;G.drib=26*(1+.3*p.st.dri);G.dribCd=75;p.vx=Math.cos(a)*6.4;p.vy=Math.sin(a)*6.4;p.dir=a;snd('swipe')}
-  if(inp.shoot)G.charge=Math.min(1,G.charge+dt/45);
+  if(inp.shoot)G.charge=Math.min(1,G.charge+dt/36);
   if(inp.rel&&G.charge>0){shoot(p,G.charge,CY+(Math.abs(my)>.2?Math.sign(my)*72:(R()-.5)*40)+(R()-.5)*(G.charge>.92?80:18)*(1-.4*p.st.sho));G.charge=0}
   if(inp.pass&&!(G.pch>0))G.pch=.001;if(G.pch>0){if(inp.passH&&!inp.prel)G.pch=Math.min(1,G.pch+dt/30);else{const pw=G.pch;G.pch=0;if(!pass(p,true,pw))kick(p,p.x+Math.cos(p.dir)*200,p.y+Math.sin(p.dir)*200,pw<.15?9:6+12*pw)}}}
  else{G.charge=0;G.pch=0;if((inp.pass||inp.down)&&p.tackle<=-20){p.tackle=18;const o=b.owner,tx=b.x+(o?o.vx*9:0),ty=b.y+(o?o.vy*9:0),a=dst(p,b)<130?Math.atan2(ty-p.y,tx-p.x):p.dir;p.vx=Math.cos(a)*9;p.vy=Math.sin(a)*9;p.dir=a;snd('swipe')}}}
