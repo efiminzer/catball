@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="build" content="20261211155224">
+<meta name="build" content="20261211155604">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball – free cat football game</title>
 <meta name="description" content="Catball: free five-a-side football played by cats. Build your team, design jerseys, train your star cat and play online 1v1 or 2v2 with friends, right in your browser.">
@@ -147,7 +147,7 @@ kbd{font:800 12px Nunito,sans-serif;background:var(--panel);border:2px solid var
 .sprev canvas{position:absolute;inset:0;width:100%;height:100%}
 .meter{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:10px;align-items:center;margin:6px 0;font-weight:800;font-size:14px}
 .meter .bar{height:12px;border-radius:7px}.meter .bar i{background:#15a077}
-.meter.hu .bar i{background:#ff8a1f}.meter.xp .bar i{background:#7b3fbf}
+.meter.hu .bar i{background:#ff8a1f}.meter.xp .bar i{background:#7b3fbf}.meter.mo .bar i{background:#ff5d93}
 .srow{display:grid;grid-template-columns:90px minmax(0,1fr) 34px 44px;gap:10px;align-items:center;margin:6px 0;font-weight:800;font-size:14px}
 .srow .bar{height:10px;border-radius:6px}
 .acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
@@ -367,7 +367,7 @@ function updMute(){$('#mute').textContent=S.muted?'Sound off':'Sound on';$('#cro
 const numOk=v=>{const n=+v;return v!==''&&Number.isInteger(n)&&n>=1&&n<=99?n:0};
 function numFix(a){const s=a.find(p=>p.cid===99),n=S.star&&numOk(S.star.num);if(s&&n){const o=a.find(p=>p!==s&&p.num===n);if(o)o.num=s.num;s.num=n;s.t=Object.assign({},s.t,{jn:1})}return a}
 function zoomMine(){try{return !!ACC&&zOwn.st!=='other'&&zOwn.st!=='free'}catch(e){return false}}
-function celFix(a){const s=a.find(p=>p.cid===99),c=S.star&&S.star.cel;if(s&&c&&(c!=='zoomies'||zoomMine()))s.t=Object.assign({},s.t,{cel:c});return a}
+function celFix(a){const s=a.find(p=>p.cid===99),c=S.star&&S.star.cel;if(s&&S.star&&S.star.pk){const k=S.star.pk;s.pk={sta:k.sta|0,cd:k.cd|0,shot:k.shot|0}}if(s&&c&&(c!=='zoomies'||zoomMine()))s.t=Object.assign({},s.t,{cel:c});return a}
 function mkTeam(ti,side){return celFix(mkTeam1(ti,side))}
 function mkTeam1(ti,side){const a=mkTeam0(ti,side),m=S.my;if(ti===TEAMS.length&&m&&m.nums&&m.nums.some(Boolean)){const mp={};(m.slots||[]).forEach((id,i)=>{const n=numOk(m.nums[i]);if(id!=null&&n)mp[id]=n});const def=[1,4,5,9,10];a.forEach(p=>{if(mp[p.cid]){p.num=mp[p.cid];p.t=Object.assign({},p.t,{jn:1})}});a.forEach((p,i)=>{if(!mp[p.cid]&&a.some(q=>q!==p&&q.num===p.num))p.num=def.find(d=>!a.some(q=>q.num===d))||p.num});return a}return numFix(a)}
 function mkTeam0(ti,side){const T=TM(ti);
@@ -510,10 +510,10 @@ function move(dt){for(const p of G.P){if(p.tackle>0){p.vx*=Math.pow(.95,dt);p.vy
   if(hyp(p.vx,p.vy)>.4&&p.hold===0)turn(p,Math.atan2(p.vy,p.vx),.25*dt)}
  const P=G.P;for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],q=P[j],dx=q.x-a.x,dy=q.y-a.y,d=hyp(dx,dy);if(d>0&&d<27&&!(a.ghost||q.ghost)){const o=(27-d)/2,ux=dx/d,uy=dy/d;a.x-=ux*o;a.y-=uy*o;q.x+=ux*o;q.y+=uy*o}}}
 function human(p,dt){if(inp.sp&&p.spCd<=0)special(p,true);else if(inp.sp)fxText(p,'Not ready yet','#fff',30);const b=G.ball,mine=b.owner===p;let mx=inp.mx,my=inp.my;const m=hyp(mx,my);if(m>1){mx/=m;my/=m}
- const spr=inp.spr&&G.stamina>.05&&m>.1;G.stamina=cl(G.stamina+(spr?-.0065:.003)*dt,0,1);
+ const spr=inp.spr&&G.stamina>.05&&m>.1;G.stamina=cl(G.stamina+(spr?-.0065*(1-.15*pkL(p,'sta')):.003)*dt,0,1);
  const sp=(spr?4.8:3.35)*(1+.14*p.st.spd)*(p.zoom>0?(mine?1.55:1.275):1)*(mine?.86+.07*p.st.dri:1);const dr=mine&&G.drib>0;if(dr){p.vx*=Math.pow(.97,dt);p.vy*=Math.pow(.97,dt)}else if(p.tackle<=0)steer(p,mx*sp,my*sp,dt,.3);
  if(mine){if(inp.drib&&G.dribCd<=0){const a=m>.1?Math.atan2(my,mx):p.dir;G.drib=26*(1+.3*p.st.dri);G.dribCd=75;p.vx=Math.cos(a)*6.4;p.vy=Math.sin(a)*6.4;p.dir=a;snd('swipe')}
-  if(inp.shoot)G.charge=Math.min(1,G.charge+dt/36);
+  if(inp.shoot)G.charge=Math.min(1,G.charge+dt/36*(1+.1*pkL(p,'shot')));
   if(inp.rel&&G.charge>0){shoot(p,G.charge,CY+(Math.abs(my)>.2?Math.sign(my)*72:(R()-.5)*40)+(R()-.5)*(G.charge>.92?80:18)*(1-.4*p.st.sho));G.charge=0}
   if(inp.pass&&!(G.pch>0))G.pch=.001;if(G.pch>0){if(inp.passH&&!inp.prel)G.pch=Math.min(1,G.pch+dt/30);else{const pw=G.pch;G.pch=0;if(!pass(p,true,pw))kick(p,p.x+Math.cos(p.dir)*200,p.y+Math.sin(p.dir)*200,pw<.15?9:6+12*pw)}}}
  else{G.charge=0;G.pch=0;if((inp.pass||inp.down)&&p.tackle<=-20){p.tackle=18;const o=b.owner,tx=b.x+(o?o.vx*9:0),ty=b.y+(o?o.vy*9:0),a=dst(p,b)<130?Math.atan2(ty-p.y,tx-p.x):p.dir;p.vx=Math.cos(a)*9;p.vy=Math.sin(a)*9;p.dir=a;snd('swipe')}}}
@@ -623,7 +623,7 @@ function fullTime(){state='ft';document.body.classList.remove('pens');const[a,o]
  $('#ftT').textContent=pk?(r==='w'?'You win on penalties!':'Lost on penalties'):r==='w'?'You win! Purr-fect':r==='l'?'Hissed off. Defeat':'Honours even';
  $('#ftS').textContent=`${teamMeta(0).n} ${a} – ${o} ${teamMeta(1).n}`+(pk?` · penalties ${pk.s[0]} – ${pk.s[1]}`:'');
  const earn=(pk?(r==='w'?30:15):r==='w'?40:r==='d'?20:10)+a*5;S.treats+=earn;let msg=`+${earn} fish treats.`;
- if(S.star&&G.P.some(p=>p.cid===99&&p.team===0)){const sg=G.starGoals||0,x=25+(r==='w'?30:0)+sg*20;S.star.hunger=Math.max(0,S.star.hunger-25);S.star.feast=false;msg+=` ${S.star.name}: +${x} XP${sg?` (${sg} goal${sg>1?'s':''}!)`:''}, getting hungry.`+addXp(x)}
+ if(S.star&&G.P.some(p=>p.cid===99&&p.team===0)){const sg=G.starGoals||0,x=25+(r==='w'?30:0)+sg*20;S.star.hunger=Math.max(0,S.star.hunger-25);S.star.feast=false;S.star.clean=false;careInit(S.star);addMood(S.star,r==='w'?10:r==='l'?-5:0);msg+=` ${S.star.name}: +${x} XP${sg?` (${sg} goal${sg>1?'s':''}!)`:''}, getting hungry.`+addXp(x)}
  save();updTreats();$('#ftR').textContent=msg;showOv('ft')}
 function setBig(on){document.body.classList.toggle('big',on);document.documentElement.classList.toggle('lock',on);if(on)scrollTo(0,0);try{if(on&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
  if(on)$('#stage').focus({preventScroll:true})}
@@ -684,7 +684,7 @@ function special(p,human){const b=G.ball,t=spType(p),mine=b.owner===p,side=p.tea
  else if(t==='pounce'){const a=Math.atan2(b.y-p.y,b.x-p.x);p.vx=Math.cos(a)*11;p.vy=Math.sin(a)*11;p.dir=a;p.tackle=16;p.pounce=22}
  else if(t==='hiss'){for(const q of G.P)if(q.team!==side&&dst(q,p)<140){const a=Math.atan2(q.y-p.y,q.x-p.x);q.vx=Math.cos(a)*7;q.vy=Math.sin(a)*7;q.cool=45;q.dizzy=18;if(b.owner===q){b.owner=null;b.vx=Math.cos(a)*7;b.vy=Math.sin(a)*7;b.kid++}}G.fx.push({ring:1,x:p.x,y:p.y,t:25,col:'#ff6b6b'})}
  else if(t==='wall')p.wall=200;else if(t==='save')p.save=240;else if(t==='magnet')p.magnet=160;
- p.spCd=human?600:600*(side?[1.7,1.25,.95,.75][NET.on?1:S.diff]:1.25);fxText(p,p.sp.n+'!',side?'#fff4dc':'#ffd84a');snd('special');return true}
+ p.spCd=(human?600:600*(side?[1.7,1.25,.95,.75][NET.on?1:S.diff]:1.25))*(1-.12*pkL(p,'cd'));fxText(p,p.sp.n+'!',side?'#fff4dc':'#ffd84a');snd('special');return true}
 function aiSpecial(p){const b=G.ball,t=spType(p),side=p.team,dx=side?-1:1,mine=b.owner===p,own=side?PR:PL,opp=side?PL:PR,dG=hyp(opp-p.x,CY-p.y),oo=b.owner&&b.owner.team!==side,dB=dst(p,b);let go=false;
  if(t==='rocket'||t==='curve')go=mine&&dG<420&&dG>150;else if(t==='zoom')go=mine&&dG>350;else if(t==='hairball')go=mine&&G.P.some(q=>q.team!==side&&dst(q,p)<90);
  else if(t==='pounce')go=oo&&dB<150&&dB>40;else if(t==='hiss')go=oo&&dB<100;else if(t==='wall')go=!b.owner&&dx*b.vx<-4&&Math.abs(b.x-own)<500&&dB<220;
@@ -1000,8 +1000,8 @@ function cleanMeta(m){m=m||{};return {n:String(m.n||'Rivals').slice(0,28),kit:co
 function cleanCat(o){o=o||{};const sp=o.sp||{},st=o.st||{},t=o.t||{},tt={},s2={};
  for(const k in t){const v=t[k];if(typeof v==='string')tt[k]=v.slice(0,40);else if(typeof v==='number')tt[k]=cl(v,0,9)}if('sz' in tt)tt.sz=cl(+tt.sz||1,.8,1.25);
  for(const k in st)s2[k]=cl(+st[k]||0,0,1.2);
- return {cid:+o.cid|0,num:numOk(o.num),name:String(o.name||'Cat').slice(0,24),sp:{n:String(sp.n||'Special').slice(0,30),type:SPT.includes(sp.type)?sp.type:'rocket'},t:tt,st:s2}}
-function netTeam(){return mkTeam(S.team,1).map((p,i)=>{const o=cleanCat(NET.oppCats[i]);if(o.t.cel==='zoomies'&&!(NET.oppAcc&&zOwn.name&&zOwn.name.toLowerCase()===NET.oppAcc))delete o.t.cel;return Object.assign(p,{num:o.num||p.num,cid:o.cid===99?199:o.cid,ocid:o.cid,name:NET.mode==='quick'&&o.cid===99?'Rival star':o.name,sp:o.sp,t:NET.oppAlt?Object.assign({},o.t,{kit:NET.opp.kit,trim:NET.opp.trim,jp:'stripe'}):o.t,st:o.st})})}
+ const pk=o.pk||{},pq=v=>Math.max(0,Math.min(3,v|0));return {pk:{sta:pq(pk.sta),cd:pq(pk.cd),shot:pq(pk.shot)},cid:+o.cid|0,num:numOk(o.num),name:String(o.name||'Cat').slice(0,24),sp:{n:String(sp.n||'Special').slice(0,30),type:SPT.includes(sp.type)?sp.type:'rocket'},t:tt,st:s2}}
+function netTeam(){return mkTeam(S.team,1).map((p,i)=>{const o=cleanCat(NET.oppCats[i]);if(o.t.cel==='zoomies'&&!(NET.oppAcc&&zOwn.name&&zOwn.name.toLowerCase()===NET.oppAcc))delete o.t.cel;return Object.assign(p,{pk:o.pk,num:o.num||p.num,cid:o.cid===99?199:o.cid,ocid:o.cid,name:NET.mode==='quick'&&o.cid===99?'Rival star':o.name,sp:o.sp,t:NET.oppAlt?Object.assign({},o.t,{kit:NET.opp.kit,trim:NET.opp.trim,jp:'stripe'}):o.t,st:o.st})})}
 function hiMsg(){const T=TM(S.team);return {t:'hi',v:1,acc:(()=>{try{return ACC?ACC.name:''}catch(e){return ''}})(),meta:{n:T.n,kit:T.kit,trim:T.trim,fur:T.fur},cats:mkTeam(S.team,0).map(p=>({cid:p.cid,num:p.num,name:p.name,sp:p.sp,t:p.t,st:p.st}))}}
 function wire(cn,g){const mine=()=>g===NET.gen&&(NET.ph&&NET.pend.includes(cn)||NET.conn===cn||NET.pc===cn||!!(NET.party&&NET.party.cn===cn));ndb('link '+String(cn.peer||'').replace(NPFX,''));cn.on('open',()=>ndb('link open'));cn.on('close',()=>ndb('link closed'));cn.on('error',e=>ndb('link error: '+(e&&e.type||e)));const pcw=()=>{const pc=cn.peerConnection;if(!pc){setTimeout(pcw,200);return}pc.addEventListener('iceconnectionstatechange',()=>{ndb('net '+pc.iceConnectionState);if(pc.iceConnectionState==='connected')pc.getStats().then(st=>{let pair=null;st.forEach(r=>{if(r.type==='transport'&&r.selectedCandidatePairId)pair=st.get(r.selectedCandidatePairId)});if(!pair)st.forEach(r=>{if(r.type==='candidate-pair'&&r.nominated&&r.state==='succeeded')pair=r});const lc=pair&&st.get(pair.localCandidateId);NET.via=lc&&lc.candidateType==='relay'?'relay':'direct';ndb('via '+NET.via)}).catch(()=>{})})};pcw();cn.on('data',d=>{if(mine())try{netData(d,cn)}catch(e){console.error(e)}});const lost=()=>{if(!mine())return;if(mmLost(cn,g))return;if(!NET.on&&NET.jslot)netQuickNext(NET.jslot);else netLost()};cn.on('close',lost);cn.on('error',lost)}
 function netLost(){if(NET.on){const pm=NET.mode==='mm2';netReset();goMenu();padToast(pm?'The match ended: the host left':'Your opponent left the game')}else if($('#ovNet').classList.contains('on')){const m=NET.mode;netReset();$('#netPick').hidden=false;$('#netCodeBox').hidden=true;netMsg(m==='quick'?'Lost the connection. Try Quick match again.':'Lost the connection. Try again.')}}
@@ -1367,11 +1367,11 @@ const DRILLS=['Sprint drills','Shooting practice','Dribble course','Tackle dummy
 const catById=id=>id===99?starEntry():POOL[id];
 function starEntry(){const t=S.star;return {id:99,name:t.name,s:t.s.slice(),ti:-1,nat:'FWD',star:true,look:{fur:t.fur,fur2:t.fur2,pat:t.pat,sz:t.sz,acc:t.acc,eye:t.eye},sp:{n:(t.mvn||'').trim()||MOVES[t.move],type:t.move}}}
 function applyBoosts(){for(const c of POOL){const b=S.boost[c.id]||[0,0,0,0,0];c.s=c.base.map((v,k)=>Math.min(99,v+(b[k]||0)))}}
-function stv(c){const a=c.s.map(v=>v+(c.id===99&&S.star?(S.star.hunger<20?-6:0)+(S.star.feast?5:0):0));return {spd:(a[0]-50)/50,sho:(a[1]-50)/50,dri:(a[2]-50)/50,def:(a[3]-50)/50,pas:((a[4]??50)-50)/50}}
+function stv(c){const a=c.s.map(v=>v+(c.id===99&&S.star?(S.star.hunger<20?-6:0)+(S.star.feast?5:0)+(S.star.clean?3:0)+(S.star.mood>=80?3:S.star.mood<25?-3:0):0));return {spd:(a[0]-50)/50,sho:(a[1]-50)/50,dri:(a[2]-50)/50,def:(a[3]-50)/50,pas:((a[4]??50)-50)/50}}
 function updTreats(){$('#treats').innerHTML=`<svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true"><path d="M1 7c4-6 10-6 14 0-4 6-10 6-14 0zm14 0l4-5v10z" fill="#3a2a00"/><circle cx="6" cy="6" r="1.2" fill="#ffd84a"/></svg>${S.treats} fish treats`}
 function gain(stat,q){return stat>=99?0:stat<70?q:stat<90?Math.max(1,q-1):(q>=2?1:0)}
-function tickEnergy(){const t=S.star;if(!t)return;const now=Date.now(),g=Math.floor((now-t.eTime)/30000);if(g>0){t.energy=Math.min(100,t.energy+g);t.eTime+=g*30000;if(t.energy>=100)t.eTime=now;save()}}
-function addXp(n){const t=S.star,old=t.lvl;t.xp+=n;t.lvl=1+Math.floor(t.xp/100);if(t.lvl>old){t.pts+=t.lvl-old;return ` Level up! You're level ${t.lvl}: +${t.lvl-old} skill point.`}return ''}
+function tickEnergy(){const t=S.star;if(!t)return;const now=Date.now(),eS=t.home&&t.home.bed?15000:30000,g=Math.floor((now-t.eTime)/eS);if(g>0){t.energy=Math.min(100,t.energy+g);t.eTime+=g*eS;if(t.energy>=100)t.eTime=now;save()}}
+function addXp(n){const t=S.star,old=t.lvl;if(t.home&&t.home.shelf)n=Math.round(n*1.2);t.xp+=n;t.lvl=1+Math.floor(t.xp/100);if(t.lvl>old){t.pts+=t.lvl-old;return ` Level up! You're level ${t.lvl}: +${t.lvl-old} skill point.`}return ''}
 function show(id){for(const x of ['menu','builder','star','train','saves','shop','jersey'])$('#'+x).classList.toggle('off',x!==id);scrollTo(0,0);if(id==='menu')renderMenu()}
 /* training mini-game */
 let TG=null;
@@ -1403,10 +1403,39 @@ function celUI(t){const sel=$('#sCel'),h=$('#sCelH');if(!sel)return;
   if(old==='zoomies'&&Date.now()-celArm>6000){celArm=Date.now();sel.value='zoomies';hint('If you switch, you give up Zoomies lap and someone else can take it. Pick again within 6 seconds to switch.');return}
   t.cel=v;save();hint();
   if(old==='zoomies'&&ACC){try{const at=await tok();await fetch(SBU+'/rest/v1/claims?item=eq.cel:zoomies',{method:'DELETE',headers:{apikey:SBK,Authorization:'Bearer '+at}});zOwn={st:'free',name:''};redraw();hint(`You gave up Zoomies lap. ${t.name} now does the ${v?celName(v):'random celebrations'}.`)}catch(e){}}}}
+/* star cat care: mood, home items, skill-point perks */
+const HOME=[{k:'bed',n:'Comfy bed',c:80,d:'Energy refills twice as fast, catnaps every 10 min'},{k:'post',n:'Scratching post',c:60,d:'Mood drops half as fast'},{k:'mouse',n:'Toy mouse',c:40,d:'Playtime gives double XP'},{k:'shelf',n:'Trophy shelf',c:120,d:'+20% XP from everything'}];
+const PERKS=[{k:'sta',n:'Endurance',max:3,c:2,d:l=>`sprint is ${l*15}% less tiring`},{k:'cd',n:'Quick special',max:3,c:2,d:l=>`special move ready ${l*12}% sooner`},{k:'shot',n:'Power shot',max:3,c:2,d:l=>`shot bar fills ${l*10}% faster`},{k:'heart',n:'Big heart',max:1,c:3,d:()=>'mood never drops below 50'}];
+const CARE=[{k:'pet',n:'Pet & cuddle',d:'+8 mood · free, once a minute',cd:()=>60e3},{k:'brush',n:'Brush fur',c:5,d:'+15 mood, +3 XP'},{k:'play',n:'Feather wand playtime',d:'+25 mood, +8 XP · costs 10 energy'},{k:'nap',n:'Catnap',d:'+35 energy · free',cd:t=>t.home.bed?600e3:1200e3},{k:'bath',n:'Bath time',c:8,d:'−10 mood (cats hate it), but shiny: +3 to all stats next match'},{k:'nip',n:'Catnip',c:15,d:'+40 mood, −10 energy (zoomies round the house)'},{k:'vet',n:'Vet check-up',c:30,d:'Full energy and mood, +20 hunger',cd:()=>3600e3}];
+function careInit(t){if(t.mood==null){t.mood=70;t.mTime=Date.now()}t.home=t.home||{};t.pk=t.pk||{};t.cd=t.cd||{}}
+const pkL=(p,k)=>p&&p.pk?Math.min(3,p.pk[k]|0):0;
+function addMood(t,n){t.mood=Math.max(t.pk.heart?50:0,Math.min(100,t.mood+n))}
+function tickMood(){const t=S.star;if(!t)return;careInit(t);const step=t.home.post?360e3:180e3,now=Date.now(),g=Math.floor((now-t.mTime)/step);if(g>0){t.mood=Math.max(t.pk.heart?50:0,t.mood-g);t.mTime+=g*step;save()}}
+const fmtWait=ms=>ms>=60e3?Math.ceil(ms/60e3)+' min':Math.ceil(ms/1e3)+' s';
+function careWait(t,c){return c.cd?Math.max(0,(t.cd[c.k]||0)+c.cd(t)-Date.now()):0}
+function careBlock(t,c){const w=careWait(t,c);if(w)return 'Again in '+fmtWait(w);if(c.c&&S.treats<c.c)return `Needs ${c.c} treats`;if(c.k==='play'&&t.energy<10)return 'Too tired';if(c.k==='nap'&&t.energy>=100)return 'Not sleepy';return ''}
+function careDo(t,k){const c=CARE.find(x=>x.k===k);if(!c||careBlock(t,c))return '';if(c.c)S.treats-=c.c;if(c.cd)t.cd[k]=Date.now();const N=esc(t.name);let m='',xp=0;
+ if(k==='pet'){addMood(t,8);m=`${N} purrs loudly.`}
+ else if(k==='brush'){addMood(t,15);xp=3;m=`${N}'s fur is silky soft.`}
+ else if(k==='play'){t.energy-=10;if(t.energy<100&&t.energy+10>=100)t.eTime=Date.now();addMood(t,25);xp=t.home.mouse?16:8;m=`${N} pounced on the feather ${3+Math.floor(R()*6)} times!`}
+ else if(k==='nap'){const was=t.energy;t.energy=Math.min(100,t.energy+35);if(was<100&&t.energy>=100)t.eTime=Date.now();m=`${N} curled up for a nap. Zzz…`}
+ else if(k==='bath'){addMood(t,-10);t.clean=true;m=`${N} is soaking wet and very grumpy, but shiny: +3 to all stats next match.`}
+ else if(k==='nip'){addMood(t,40);t.energy=Math.max(0,t.energy-10);m=`${N} is doing zoomies round the house!`}
+ else if(k==='vet'){t.energy=100;t.eTime=Date.now();addMood(t,100);t.hunger=Math.min(100,t.hunger+20);m=`The vet says ${N} is in perfect shape.`}
+ if(xp)m+=` +${xp} XP.`+addXp(xp);snd(k==='bath'?'steal':'meow');return m}
+function moodTxt(t){return t.mood>=80?'<b>Happy: +3 to all stats.</b>':t.mood<25?'<b>Grumpy: plays 3 worse until cheered up.</b>':''}
+function careHTML(t){const own=HOME.filter(h=>t.home[h.k]).length;
+ return `<div class="lab">Care for ${esc(t.name)}</div><div class="acts">${CARE.map(c=>{const b=careBlock(t,c);return `<button class="act" data-care="${c.k}" ${b?'disabled':''}><b>${c.n}${c.c?` · ${c.c} treats`:''}</b><span>${b||c.d}</span></button>`}).join('')}</div>
+ <div class="lab">${esc(t.name)}'s home (${own}/${HOME.length} · bought once with treats)</div><div class="acts">${HOME.map(h=>t.home[h.k]?`<button class="act" disabled><b>${h.n} ✓</b><span>${h.d}</span></button>`:`<button class="act" data-home="${h.k}" ${S.treats<h.c?'disabled':''}><b>${h.n} · ${h.c} treats</b><span>${h.d}</span></button>`).join('')}</div>
+ <div class="lab">Perks (spend skill points · you have ${t.pts})</div><div class="acts">${PERKS.map(q=>{const l=t.pk[q.k]|0,mx=l>=q.max;return `<button class="act" data-perk="${q.k}" ${mx||t.pts<q.c?'disabled':''}><b>${q.n} ${q.max>1?`${l}/${q.max}`:l?'✓':''}${mx?'':` · ${q.c} points`}</b><span>${l?'Now: '+q.d(l)+'. ':''}${mx?'Maxed out.':'Next: '+q.d(l+1)}</span></button>`}).join('')}<button class="act" data-trade="1" ${t.pts<1?'disabled':''}><b>Trade 1 point · +25 treats</b><span>Turn a spare skill point into fish treats</span></button></div>`}
+function careClick(t,d){if(d.care)return careDo(t,d.care);
+ if(d.home){const h=HOME.find(x=>x.k===d.home);if(!h||t.home[h.k]||S.treats<h.c)return '';S.treats-=h.c;t.home[h.k]=1;if(h.k==='bed')tickEnergy();snd('trap');return `${esc(t.name)} loves the new ${h.n.toLowerCase()}!`}
+ if(d.perk){const q=PERKS.find(x=>x.k===d.perk),l=t.pk[d.perk]|0;if(!q||l>=q.max||t.pts<q.c)return '';t.pts-=q.c;t.pk[q.k]=l+1;if(q.k==='heart')addMood(t,0);snd('special');return `${q.n} ${q.max>1?'level '+(l+1):'unlocked'}: ${q.d(l+1)}.`}
+ if(d.trade){if(t.pts<1)return '';t.pts--;S.treats+=25;snd('trap');return '+25 fish treats.'}return ''}
 /* star cat */
 let sd=null;
 function chips(items,cur,attr,label){return items.map((it,i)=>`<button class="opt" data-${attr}="${i}" aria-pressed="${cur===i}">${label(it,i)}</button>`).join('')}
-function renderStar(){const box=$('#star');tickEnergy();
+function renderStar(){const box=$('#star');tickEnergy();tickMood();
  if(!S.star||sd){if(!sd)sd={name:'',fur:0,fur2:0,pat:1,acc:0,eye:0,sz:1,move:0,edit:false};const mv=Object.keys(MOVES);
   box.innerHTML=`<h2>${sd.edit?'Change your star cat\'s look':'Create your star cat'}</h2><p class="note">${sd.edit?'Stats and level stay the same.':'Your own cat. Feed it, train it and level it up, then put it in your team.'}</p>
   <div class="sgrid"><div><div class="sprev"><canvas id="starCv"></canvas></div></div><div>
@@ -1436,14 +1465,17 @@ function renderStar(){const box=$('#star');tickEnergy();
  <div class="meter xp"><span>Level ${t.lvl}</span><span class="bar"><i style="width:${inLvl}%"></i></span><span>${inLvl}/100 XP</span></div>
  <div class="meter hu"><span>Hunger</span><span class="bar"><i style="width:${t.hunger}%"></i></span><span>${t.hunger}%</span></div>
  <div class="meter"><span>Energy</span><span class="bar"><i style="width:${t.energy}%"></i></span><span>${t.energy}%</span></div>
- <p class="note">${t.energy<100?`Energy refills by itself: full in about ${mins} min.`:'Full of energy.'} ${t.hunger<20?'<b>Hungry: plays 6 worse until fed.</b>':''} ${t.feast?'<b>Well fed: +5 to all stats next match.</b>':''}</p>
+ <div class="meter mo"><span>Mood</span><span class="bar"><i style="width:${t.mood}%"></i></span><span>${t.mood}%</span></div>
+ <p class="note">${t.energy<100?`Energy refills by itself: full in about ${mins} min.`:'Full of energy.'} ${t.hunger<20?'<b>Hungry: plays 6 worse until fed.</b>':''} ${t.feast?'<b>Well fed: +5 to all stats next match.</b>':''} ${t.clean?'<b>Shiny clean: +3 to all stats next match.</b>':''} ${moodTxt(t)}</p>
  <div class="lab">Stats ${t.pts?`· ${t.pts} skill point${t.pts>1?'s':''} to spend`:''}</div>
  ${STN.map((n,i)=>`<div class="srow"><span>${n}</span><span class="bar"><i style="width:${t.s[i]}%"></i></span><span>${t.s[i]}</span>${t.pts&&t.s[i]<99?`<button class="mini" data-pt="${i}" aria-label="Add a point to ${n}">+1</button>`:'<span></span>'}</div>`).join('')}
  <div class="lab">Feed (you have ${S.treats} fish treats)</div><div class="acts">${FOODS.map((f,i)=>`<button class="act" data-food="${i}" ${S.treats<f.c||t.hunger>=100&&!f.f?'disabled':''}><b>${f.n} · ${f.c} treats</b><span>${f.d}</span></button>`).join('')}</div>
  <div class="lab">Train (costs 20 energy and 10 hunger)</div><div class="acts">${DRILLS.map((d,i)=>`<button class="act" data-drill="${i}" ${tr||t.s[i]>=99?'disabled':''}><b>${d}</b><span>Improves ${STN[i].toLowerCase()} · now ${t.s[i]}</span></button>`).join('')}</div>
+ ${careHTML(t)}
  <p class="status" id="sMsg">${tr}</p></div></div>`;
  box.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(b.id==='sBack'){show('menu');return}
+  if(d.care||d.home||d.perk||d.trade){const m=careClick(t,d);if(m){save();updTreats();renderStar();$('#sMsg').textContent=m}return}
   if(b.id==='sEdit'){sd=Object.assign({name:t.name,num:t.num||'',move:0,edit:true},t.ui||{fur:0,fur2:0,pat:1,acc:0,eye:0,sz:1});renderStar();return}
   if(d.pt!==undefined){t.s[+d.pt]=Math.min(99,t.s[+d.pt]+1);t.pts--;save();renderStar();return}
   if(d.food!==undefined){const f=FOODS[+d.food];S.treats-=f.c;t.hunger=Math.min(100,t.hunger+f.h);if(f.f)t.feast=true;const lv=f.x?addXp(f.x):'';save();updTreats();renderStar();$('#sMsg').textContent=`${esc(t.name)} ate the ${f.n.toLowerCase()}. Yum!${lv}`;snd('trap');return}
@@ -1518,7 +1550,7 @@ updAcctBtn();if(ACC)cloudPull();
 setTimeout(()=>{if(S.star&&S.star.cel==='zoomies')zoomOwner().then(z=>{if(z.st!=='me'&&S.star.cel==='zoomies'){S.star.cel='';save()}}).catch(()=>{})},2500);
 
 $('#goStar').onclick=()=>{sd=null;show('star');renderStar()};$('#goTrain').onclick=()=>{show('train');renderTrain()};$('#goSave').onclick=()=>{show('saves');renderSaves();renderAcct();acctMsg('')};$('#goShop').onclick=()=>{shopSure=null;shopTab='balls';show('shop');renderShop()};$('#goJer').onclick=()=>{show('jersey');renderJersey()};
-setInterval(()=>{if(S.star&&!$('#star').classList.contains('off')&&!sd&&!TG){const e=S.star.energy;tickEnergy();if(S.star.energy!==e)renderStar()}},5000);
+setInterval(()=>{if(S.star&&!$('#star').classList.contains('off')&&!sd&&!TG&&!document.activeElement.matches('input,select')){const e=S.star.energy,m=S.star.mood,msg=$('#sMsg')&&$('#sMsg').textContent;tickEnergy();tickMood();renderStar();if(msg&&$('#sMsg'))$('#sMsg').textContent=msg}},5000);
 
 applyBoosts();updTreats();updMute();renderMenu();renderLocker();requestAnimationFrame(loop);
 }
