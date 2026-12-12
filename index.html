@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="build" content="20261212161737">
+<meta name="build" content="20261212162440">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball – free cat football game</title>
 <meta name="description" content="Catball: free five-a-side football played by cats. Build your team, design jerseys, train your star cat and play online 1v1 or 2v2 with friends, right in your browser.">
@@ -487,7 +487,7 @@ function pollPad(){const gs=navigator.getGamepads?[...navigator.getGamepads()]:[
   if(E(0)){const a=document.activeElement;if(a&&a!==document.body&&a.click)a.click()}if(E(1))padBack();if(E(9)&&!$('#menu').classList.contains('off'))$('#go').click()}
  gpPrev=g.buttons.map((b,i)=>B(i))}
 addEventListener('gamepadconnected',()=>pollPad());
-{const mine=(document.querySelector('meta[name=build]')||{}).content;let nb=null;const chk=()=>{if(nb||location.protocol==='file:')return;fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/<meta name="build" content="([^"]+)"/);if(m&&m[1]!==mine){nb=m[1];$('#updBar').hidden=false}}).catch(()=>{})};$('#updBar').onclick=()=>{save();location.replace(location.pathname+'?v='+nb)};setTimeout(chk,3000);setInterval(()=>{if(state!=='play'&&state!=='goal')chk()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}addEventListener('gamepaddisconnected',()=>pollPad());
+{const mine=(document.querySelector('meta[name=build]')||{}).content;let nb=null;const chk=()=>{if(nb||location.protocol==='file:')return;fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/<meta name="build" content="([^"]+)"/);if(m&&m[1]!==mine){nb=m[1];const idle=$('#game').classList.contains('off')&&!TG&&!document.querySelector('.modal.on')&&!(document.activeElement&&document.activeElement.matches('input,select,textarea'))&&!NET.on;if(idle){try{save()}catch(e){}location.replace(location.pathname+'?v='+nb)}else $('#updBar').hidden=false}}).catch(()=>{})};$('#updBar').onclick=()=>{save();location.replace(location.pathname+'?v='+nb)};setTimeout(chk,3000);setInterval(()=>{if(state!=='play'&&state!=='goal')chk()},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)chk()})}addEventListener('gamepaddisconnected',()=>pollPad());
 addEventListener('keydown',e=>{if(TG&&(e.code==='Space'||e.code==='Enter')){e.preventDefault();if(!e.repeat)tgPress();return}if(state==='menu')return;const k=e.code;if(state==='ready'){if(k==='Space'||k==='Enter'||k==='KeyJ'){e.preventDefault();if(!e.repeat)meReady()}return}if(state==='goal'&&(k==='Space'||k==='Enter'||k==='Escape')){e.preventDefault();if(!e.repeat)skipCut();return}
  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(k))e.preventDefault();
  if(e.repeat)return;keys.add(k);
@@ -1610,6 +1610,7 @@ $('#goStar').onclick=()=>{sd=null;show('star');renderStar()};$('#goTrain').oncli
 setInterval(()=>{if(S.star&&!$('#star').classList.contains('off')&&!sd&&!TG&&!document.activeElement.matches('input,select')){const e=S.star.energy,m=S.star.mood,msg=$('#sMsg')&&$('#sMsg').textContent;tickEnergy();tickMood();renderStar();if(msg&&$('#sMsg'))$('#sMsg').textContent=msg}},5000);
 
 applyBoosts();updTreats();updMute();renderMenu();renderLocker();requestAnimationFrame(loop);updAdminBtn();track('visit');setTimeout(pingDev,4000);
+{let lastV=Date.now();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastV>30*60e3){lastV=Date.now();track('visit');pingDev()}})}
 }
 </script>
 </body></html>
