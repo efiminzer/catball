@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="build" content="20261212161031">
+<meta name="build" content="20261212161737">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball – free cat football game</title>
 <meta name="description" content="Catball: free five-a-side football played by cats. Build your team, design jerseys, train your star cat and play online 1v1 or 2v2 with friends, right in your browser.">
@@ -641,7 +641,7 @@ function fullTime(){state='ft';document.body.classList.remove('pens');const[a,o]
  $('#ftS').textContent=`${teamMeta(0).n} ${a} – ${o} ${teamMeta(1).n}`+(pk?` · penalties ${pk.s[0]} – ${pk.s[1]}`:'');
  const earn=(pk?(r==='w'?30:15):r==='w'?40:r==='d'?20:10)+a*5;S.treats+=earn;let msg=`+${earn} fish treats.`;
  if(S.star&&G.P.some(p=>p.cid===99&&p.team===0)){const sg=G.starGoals||0,x=25+(r==='w'?30:0)+sg*20;S.star.hunger=Math.max(0,S.star.hunger-25);S.star.feast=false;S.star.clean=false;careInit(S.star);addMood(S.star,r==='w'?10:r==='l'?-5:0);msg+=` ${S.star.name}: +${x} XP${sg?` (${sg} goal${sg>1?'s':''}!)`:''}, getting hungry.`+addXp(x)}
- save();updTreats();$('#ftR').textContent=msg;showOv('ft')}
+ save();updTreats();$('#ftR').textContent=msg;showOv('ft');pingDev()}
 function setBig(on){document.body.classList.toggle('big',on);document.documentElement.classList.toggle('lock',on);if(on)scrollTo(0,0);try{if(on&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch(e){}
  if(on)$('#stage').focus({preventScroll:true})}
 addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&!(isTouch()&&G))document.body.classList.remove('big')});
@@ -1426,6 +1426,8 @@ const DEVK='catball_dev';
 function devId(){let d=localStorage.getItem(DEVK);if(!/^[a-z0-9]{8,24}$/.test(d||'')){d=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,16);try{localStorage.setItem(DEVK,d)}catch(e){}}return d}
 function track(kind,mode){try{if(/^(localhost|127\.|\[::1\])/.test(location.hostname))return;
  const M=['cpu','room','quick','party','mm2'];fetch(SBU+'/rest/v1/events',{method:'POST',keepalive:true,headers:{apikey:SBK,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({kind,mode:M.includes(mode)?mode:null,dev:devId()})}).catch(()=>{})}catch(e){}}
+function pingDev(){try{if(/^(localhost|127\.|\[::1\])/.test(location.hostname))return;const t=S.star,r=S.rec||{},sm=Math.min(screen.width,screen.height),touch=isTouch();
+ fetch(SBU+'/rest/v1/rpc/ping',{method:'POST',keepalive:true,headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({id:devId(),info:{acc:!!ACC,dt:touch?(sm<600?'phone':'tablet'):'computer',lang:String(navigator.language||'').slice(0,12),star:!!t,lvl:t?t.lvl|0:0,w:r.w|0,d:r.d|0,l:r.l|0,treats:S.treats|0}})}).catch(()=>{})}catch(e){}}
 const trackMatch=()=>track('match',NET.on?(NET.mode||'room'):'cpu');
 const amAdmin=()=>{try{return !!ACC&&String(ACC.name).toLowerCase()==='my3vilcat'}catch(e){return false}};
 function updAdminBtn(){const b=$('#goAdmin');if(b)b.hidden=!amAdmin()}
@@ -1448,6 +1450,11 @@ async function renderAdmin(){const box=$('#admBox'),msg=$('#admMsg');$('#admGate
  <p class="note">Players, visits and matches have only been counted since 12 December 2026 (first one counted: <b>${r.firstEvent?new Date(r.firstEvent).toLocaleString():'none yet'}</b>), so plays before that aren't in these numbers. The totals below come from saved accounts and include everything they ever played.</p>
  <div class="lab">All time, from the ${fN(r.accounts)} accounts</div><div class="tiles">${tile(r.tot.w+r.tot.d+r.tot.l,'Matches finished',`${fN(r.tot.w)} won · ${fN(r.tot.d)} drawn · ${fN(r.tot.l)} lost`)}${tile(r.tot.stars,'Star cats',`highest level ${r.tot.lvl}`)}${tile(r.tot.treats,'Fish treats','held right now, all accounts together')}</div>
  <div class="lab">Players per ${r.step}</div><div class="chart" style="grid-template-columns:repeat(${S2.length},1fr)">${S2.map(x=>`<div style="height:${x.p/mx*100}%" title="${new Date(x.t).toLocaleString()}: ${x.p} players, ${x.v} visits, ${x.m} matches, ${x.a} new accounts">${S2.length<=31?`<em>${x.p||''}</em>`:''}</div>`).join('')}</div><div class="cx" style="grid-template-columns:repeat(${S2.length},1fr)">${S2.map((x,i)=>`<span>${i%every?'':tl(x.t)}</span>`).join('')}</div>
+ <div class="lab" style="margin-top:14px">Players without an account ${inP}</div>
+ <div class="tiles">${tile(r.devs.noacc,'Players with no account',`${fN(r.devs.newNoacc)} new · ${fN(r.devs.acc)} devices logged in to an account`)}${tile(r.devs.star,'Have a star cat',r.devs.avgLvl!=null?'average level '+r.devs.avgLvl:'')}${tile((r.devs.mW|0)+(r.devs.mD|0)+(r.devs.mL|0),'Matches they finished',`${fN(r.devs.mW)} won · ${fN(r.devs.mD)} drawn · ${fN(r.devs.mL)} lost · all time on their devices`)}</div>
+ <div class="lab">Devices ${inP} (everyone)</div><div class="tiles">${tile(r.devs.phone,'Phones')}${tile(r.devs.tablet,'Tablets')}${tile(r.devs.computer,'Computers')}</div>
+ <div class="lab">Languages ${inP}</div><p class="note">${r.langs.length?r.langs.map(x=>`<b>${esc(x.l)}</b> ${x.n}`).join(' · '):'None yet.'}</p>
+ <div class="lab">No-account players (${r.anon.length}${r.anon.length>=100?', latest 100':''})</div>${r.anon.length?`<div class="tw"><table><thead><tr><th>Player</th><th>Device</th><th>Language</th><th>Star cat level</th><th>Fish treats</th><th>Matches</th><th>Won-Drawn-Lost</th><th>Visits</th><th>First seen</th><th>Last seen</th></tr></thead><tbody>${r.anon.map(a=>`<tr><td><b>#${esc(a.id)}</b></td><td>${esc(a.dt||'?')}</td><td>${esc(a.lang||'?')}</td><td>${a.star?a.lvl:'no star cat'}</td><td>${fN(a.treats)}</td><td>${(a.w|0)+(a.d|0)+(a.l|0)}</td><td>${a.w|0}-${a.d|0}-${a.l|0}</td><td>${a.visits}</td><td>${fD(a.first)}</td><td>${fD(a.last)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">None yet. They show up here after they open the updated game.</p>'}
  <div class="lab" style="margin-top:14px">Matches by type ${inP}</div><div class="tiles">${Object.keys(r.modes).length?Object.entries(r.modes).sort((a,b)=>b[1]-a[1]).map(([k,v])=>tile(v,MN[k]||k)).join(''):'<p class="note">No matches counted yet.</p>'}</div>
  <div class="lab">Zoomies lap</div><p class="note">${r.claims.length?r.claims.map(c=>`Owned by <b>${esc(c.name||'?')}</b> since ${new Date(c.at).toLocaleDateString()}`).join('<br>'):'Nobody owns it yet.'}</p>
  <div class="lab">All accounts (${r.list.length})</div><div class="tw"><table><thead><tr><th>Account</th><th>Star cat</th><th>Level</th><th>Fish treats now</th><th>Matches</th><th>Won-Drawn-Lost</th><th>Mood</th><th>Home items</th><th>Toys</th><th>Joined</th><th>Last saved</th></tr></thead><tbody>${r.list.map(a=>`<tr><td><b>${esc(a.name)}</b></td><td>${esc(a.star||'–')}</td><td>${a.lvl??'–'}</td><td>${fN(a.treats)}</td><td>${a.rec?(a.rec.w|0)+(a.rec.d|0)+(a.rec.l|0):0}</td><td>${a.rec?`${a.rec.w|0}-${a.rec.d|0}-${a.rec.l|0}`:'–'}</td><td>${a.mood==null?'–':a.mood+'%'}</td><td>${a.home|0}</td><td>${a.owned|0}</td><td>${new Date(a.joined).toLocaleDateString()}</td><td>${fD(a.saved)}</td></tr>`).join('')}</tbody></table></div>`;
@@ -1602,7 +1609,7 @@ setTimeout(()=>{if(S.star&&S.star.cel==='zoomies')zoomOwner().then(z=>{if(z.st!=
 $('#goStar').onclick=()=>{sd=null;show('star');renderStar()};$('#goTrain').onclick=()=>{show('train');renderTrain()};$('#goSave').onclick=()=>{show('saves');renderSaves();renderAcct();acctMsg('')};$('#goShop').onclick=()=>{shopSure=null;shopTab='balls';show('shop');renderShop()};$('#goJer').onclick=()=>{show('jersey');renderJersey()};
 setInterval(()=>{if(S.star&&!$('#star').classList.contains('off')&&!sd&&!TG&&!document.activeElement.matches('input,select')){const e=S.star.energy,m=S.star.mood,msg=$('#sMsg')&&$('#sMsg').textContent;tickEnergy();tickMood();renderStar();if(msg&&$('#sMsg'))$('#sMsg').textContent=msg}},5000);
 
-applyBoosts();updTreats();updMute();renderMenu();renderLocker();requestAnimationFrame(loop);updAdminBtn();track('visit');
+applyBoosts();updTreats();updMute();renderMenu();renderLocker();requestAnimationFrame(loop);updAdminBtn();track('visit');setTimeout(pingDev,4000);
 }
 </script>
 </body></html>
