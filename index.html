@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="build" content="20261212155428">
+<meta name="build" content="20261212155734">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball – free cat football game</title>
 <meta name="description" content="Catball: free five-a-side football played by cats. Build your team, design jerseys, train your star cat and play online 1v1 or 2v2 with friends, right in your browser.">
@@ -195,14 +195,16 @@ textarea{width:100%;min-height:90px;font:600 13px/1.4 ui-monospace,Menlo,monospa
 @keyframes vsV{0%{opacity:0;transform:scale(4) rotate(-20deg)}70%{opacity:1;transform:scale(.85) rotate(4deg)}100%{opacity:1;transform:scale(1)}}
 @keyframes vsP{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 @media (prefers-reduced-motion:reduce){#vsI.go .vsS,#vsI.go .vsV{animation:none;opacity:1}}
+#admGate[hidden],#admRef[hidden]{display:none!important}
+#admin .per{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
 #admin .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0 14px}
 #admin .tile{border:2px solid var(--line);border-radius:14px;padding:10px 12px}
 #admin .tile b{display:block;font:400 30px/1.1 Bungee,sans-serif;color:var(--pink)}
 #admin .tile span{font-size:13px;font-weight:800}#admin .tile i{display:block;font-style:normal;font-size:12px;opacity:.7}
-#admin .chart{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;align-items:end;height:140px;margin:8px 0 2px;border-bottom:2px solid var(--line)}
+#admin .chart{display:grid;margin-top:22px!important;gap:4px;align-items:end;height:140px;margin:8px 0 2px;border-bottom:2px solid var(--line)}
 #admin .chart div{background:#ff5d93;border-radius:5px 5px 0 0;min-height:2px;position:relative}
 #admin .chart div em{position:absolute;top:-17px;left:0;right:0;text-align:center;font:800 11px Nunito,sans-serif;font-style:normal}
-#admin .cx{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;font-size:10px;font-weight:700;text-align:center;opacity:.7}
+#admin .cx{display:grid;white-space:nowrap;gap:4px;font-size:10px;font-weight:700;text-align:center;opacity:.7}
 #admin .tw{overflow-x:auto}#admin table{border-collapse:collapse;width:100%;font-size:13px;min-width:640px}
 #admin th,#admin td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}#admin th{font-weight:900}
 </style></head><body>
@@ -265,7 +267,7 @@ textarea{width:100%;min-height:90px;font:600 13px/1.4 ui-monospace,Menlo,monospa
 <section id="admin" class="scr off">
   <h2>Admin panel</h2><p class="note">Only you can see this. Counts come from the game's database. Nobody's password or personal details are stored or shown.</p>
   <div class="row" style="justify-content:flex-start;margin:8px 0"><button class="big" id="admRef">Refresh</button><button class="big alt" id="admBack">Back to menu</button></div>
-  <p class="status" id="admMsg" role="status"></p><div id="admBox"></div>
+  <form id="admGate" class="row" style="justify-content:flex-start;margin:8px 0" autocomplete="off"><label class="lab" for="admCode" style="width:100%">Admin code</label><input id="admCode" type="password" autocomplete="off" maxlength="60" style="flex:1;min-width:180px;min-height:44px;font:700 16px Nunito,sans-serif;border:2px solid var(--pink);border-radius:12px;padding:0 12px;background:transparent;color:var(--ink)"><button class="big" type="submit">Open</button></form><p class="status" id="admMsg" role="status"></p><div id="admBox"></div>
 </section>
 <section id="saves" class="scr off">
   <h2>Account &amp; save</h2>
@@ -1429,19 +1431,27 @@ const amAdmin=()=>{try{return !!ACC&&String(ACC.name).toLowerCase()==='my3vilcat
 function updAdminBtn(){const b=$('#goAdmin');if(b)b.hidden=!amAdmin()}
 const fN=n=>(+n||0).toLocaleString();
 const fD=d=>{if(!d)return '–';const t=new Date(d),m=(Date.now()-t)/60000;return m<1?'just now':m<60?Math.round(m)+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
-async function renderAdmin(){const box=$('#admBox'),msg=$('#admMsg');if(!amAdmin()){box.innerHTML='';msg.textContent='Log in as My3vilCat to see this.';return}
- msg.textContent='Loading…';let r;try{const at=await tok();const q=await fetch(SBU+'/rest/v1/rpc/admin_stats',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+at,'Content-Type':'application/json'},body:'{}'});if(!q.ok)throw {st:q.status};r=await q.json()}catch(e){msg.textContent=e&&e.st===403?'This account is not an admin.':"Couldn't load the numbers. Try Refresh.";return}
+let admCode='',admP='14d';
+const ADMP=[['1d','Last day'],['14d','14 days'],['30d','30 days'],['1y','1 year'],['all','All time']];
+async function renderAdmin(){const box=$('#admBox'),msg=$('#admMsg');$('#admGate').hidden=!!admCode;$('#admRef').hidden=!admCode;if(!amAdmin()){admCode='';box.innerHTML='';msg.textContent='Log in as My3vilCat to see this.';return}
+ if(!admCode){box.innerHTML='';msg.textContent='Type your admin code to open the panel.';setTimeout(()=>$('#admCode').focus(),50);return}
+ msg.textContent='Loading…';let r;try{const at=await tok();const q=await fetch(SBU+'/rest/v1/rpc/admin_stats',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+at,'Content-Type':'application/json'},body:JSON.stringify({code:admCode,period:admP})});if(!q.ok){let m='';try{m=(await q.json()).message}catch(_){}throw {st:q.status,m}}r=await q.json()}catch(e){box.innerHTML='';if(e&&e.m==='wrong code'){admCode='';$('#admGate').hidden=false;$('#admRef').hidden=true;$('#admCode').value='';msg.textContent='Wrong code. Try again.';$('#admCode').focus()}else msg.textContent=e&&e.m==='not allowed'?'This account is not an admin.':"Couldn't load the numbers. Try Refresh.";return}
  msg.textContent='Updated '+new Date().toLocaleTimeString();
+ const PL=(ADMP.find(x=>x[0]===r.period)||ADMP[1])[1].toLowerCase(),inP=r.period==='all'?'(all time)':r.period==='1d'?'in the last day':'in the last '+PL;
  const MN={cpu:'vs computer',room:'online with a code',quick:'online quick match',party:'2v2 party',mm2:'2v2 quick match','?':'other'};
- const mx=Math.max(1,...r.daily.map(x=>x.p));
+ const S2=r.series||[],mx=Math.max(1,...S2.map(x=>x.p));
+ const tl=t=>{const d=new Date(t);return r.step==='hour'?d.getHours()+'h':r.step==='day'?String(d.getDate()):d.toLocaleDateString(undefined,{month:'short'})+(r.period==='all'?' '+String(d.getFullYear()).slice(2):'')};
+ const every=Math.ceil(S2.length/15);
  const tile=(n,l,i)=>`<div class="tile"><b>${fN(n)}</b><span>${l}</span>${i?`<i>${i}</i>`:''}</div>`;
- box.innerHTML=`<div class="lab">Players (different devices that opened Catball)</div><div class="tiles">${tile(r.players.today,'Today')}${tile(r.players.week,'Last 7 days')}${tile(r.players.all,'All time',r.firstEvent?'counting since '+new Date(r.firstEvent).toLocaleDateString():'counting starts now')}</div>
- <div class="lab">Activity</div><div class="tiles">${tile(r.visits.today,'Visits today',fN(r.visits.week)+' this week · '+fN(r.visits.all)+' all time')}${tile(r.matches.today,'Matches today',fN(r.matches.week)+' this week · '+fN(r.matches.all)+' all time')}${tile(r.accounts,'Accounts',`${r.acc1} saved today · ${r.acc7} this week · ${r.newAcc7} new this week`)}</div>
- <div class="lab">Players per day (last 14 days)</div><div class="chart">${r.daily.map(x=>`<div style="height:${x.p/mx*100}%" title="${x.d}: ${x.p} players, ${x.v} visits, ${x.m} matches"><em>${x.p||''}</em></div>`).join('')}</div><div class="cx">${r.daily.map(x=>`<span>${new Date(x.d).getDate()}</span>`).join('')}</div>
- <div class="lab" style="margin-top:14px">Matches by type (all time)</div><div class="tiles">${Object.keys(r.modes).length?Object.entries(r.modes).sort((a,b)=>b[1]-a[1]).map(([k,v])=>tile(v,MN[k]||k)).join(''):'<p class="note">No matches counted yet.</p>'}</div>
+ box.innerHTML=`<div class="per" role="group" aria-label="Time period">${ADMP.map(([k,l])=>`<button class="opt" data-per="${k}" aria-pressed="${k===r.period}">${l}</button>`).join('')}</div>
+ <div class="lab">Numbers ${inP}</div><div class="tiles">${tile(r.players,'Players','different devices that opened Catball')}${tile(r.visits,'Visits','times the game was opened')}${tile(r.matches,'Matches played','')}${tile(r.newAcc,'New accounts','')}${tile(r.active,'Accounts that played','saved progress '+inP)}${tile(r.accounts,'Accounts in total','')}</div>
+ <p class="note">${r.firstEvent?'Player, visit and match counts started on '+new Date(r.firstEvent).toLocaleDateString()+'.':'Player, visit and match counting has just started, so those numbers begin at 0.'}</p>
+ <div class="lab">Players per ${r.step}</div><div class="chart" style="grid-template-columns:repeat(${S2.length},1fr)">${S2.map(x=>`<div style="height:${x.p/mx*100}%" title="${new Date(x.t).toLocaleString()}: ${x.p} players, ${x.v} visits, ${x.m} matches, ${x.a} new accounts">${S2.length<=31?`<em>${x.p||''}</em>`:''}</div>`).join('')}</div><div class="cx" style="grid-template-columns:repeat(${S2.length},1fr)">${S2.map((x,i)=>`<span>${i%every?'':tl(x.t)}</span>`).join('')}</div>
+ <div class="lab" style="margin-top:14px">Matches by type ${inP}</div><div class="tiles">${Object.keys(r.modes).length?Object.entries(r.modes).sort((a,b)=>b[1]-a[1]).map(([k,v])=>tile(v,MN[k]||k)).join(''):'<p class="note">No matches counted yet.</p>'}</div>
  <div class="lab">Zoomies lap</div><p class="note">${r.claims.length?r.claims.map(c=>`Owned by <b>${esc(c.name||'?')}</b> since ${new Date(c.at).toLocaleDateString()}`).join('<br>'):'Nobody owns it yet.'}</p>
- <div class="lab">Accounts (${r.list.length})</div><div class="tw"><table><thead><tr><th>Account</th><th>Star cat</th><th>Level</th><th>Fish treats</th><th>Record W-D-L</th><th>Mood</th><th>Home items</th><th>Toys</th><th>Joined</th><th>Last saved</th></tr></thead><tbody>${r.list.map(a=>`<tr><td><b>${esc(a.name)}</b></td><td>${esc(a.star||'–')}</td><td>${a.lvl??'–'}</td><td>${fN(a.treats)}</td><td>${a.rec?`${a.rec.w|0}-${a.rec.d|0}-${a.rec.l|0}`:'–'}</td><td>${a.mood==null?'–':a.mood+'%'}</td><td>${a.home|0}</td><td>${a.owned|0}</td><td>${new Date(a.joined).toLocaleDateString()}</td><td>${fD(a.saved)}</td></tr>`).join('')}</tbody></table></div>`}
-$('#goAdmin').onclick=()=>{show('admin');renderAdmin()};$('#admRef').onclick=renderAdmin;$('#admBack').onclick=()=>show('menu');
+ <div class="lab">All accounts (${r.list.length})</div><div class="tw"><table><thead><tr><th>Account</th><th>Star cat</th><th>Level</th><th>Fish treats</th><th>Record W-D-L</th><th>Mood</th><th>Home items</th><th>Toys</th><th>Joined</th><th>Last saved</th></tr></thead><tbody>${r.list.map(a=>`<tr><td><b>${esc(a.name)}</b></td><td>${esc(a.star||'–')}</td><td>${a.lvl??'–'}</td><td>${fN(a.treats)}</td><td>${a.rec?`${a.rec.w|0}-${a.rec.d|0}-${a.rec.l|0}`:'–'}</td><td>${a.mood==null?'–':a.mood+'%'}</td><td>${a.home|0}</td><td>${a.owned|0}</td><td>${new Date(a.joined).toLocaleDateString()}</td><td>${fD(a.saved)}</td></tr>`).join('')}</tbody></table></div>`;
+ box.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{admP=b.dataset.per;renderAdmin()})}
+$('#goAdmin').onclick=()=>{show('admin');renderAdmin()};$('#admRef').onclick=renderAdmin;$('#admBack').onclick=()=>show('menu');$('#admGate').onsubmit=e=>{e.preventDefault();const v=$('#admCode').value;if(!v)return;admCode=v;$('#admCode').value='';renderAdmin()};
 /* star cat care: mood, home items, skill-point perks */
 const HOME=[{k:'bed',n:'Comfy bed',c:80,d:'Energy refills twice as fast, catnaps every 10 min'},{k:'post',n:'Scratching post',c:60,d:'Mood drops half as fast'},{k:'mouse',n:'Toy mouse',c:40,d:'Playtime gives double XP'},{k:'shelf',n:'Trophy shelf',c:120,d:'+20% XP from everything'}];
 const PERKS=[{k:'sta',n:'Endurance',max:3,c:2,d:l=>`sprint is ${l*15}% less tiring`},{k:'cd',n:'Quick special',max:3,c:2,d:l=>`special move ready ${l*12}% sooner`},{k:'shot',n:'Power shot',max:3,c:2,d:l=>`shot bar fills ${l*10}% faster`},{k:'heart',n:'Big heart',max:1,c:3,d:()=>'mood never drops below 50'}];
@@ -1562,7 +1572,7 @@ async function cloudNow(){clearTimeout(cloudT);if(!ACC)return;if(cloudBusy){clou
 function applySave(d){for(const k of Object.keys(S))delete S[k];Object.assign(S,mkS(d));applyBoosts();try{localStorage.setItem('whiskercup',JSON.stringify(S))}catch(e){}updTreats();updMute();renderLocker();if(!$('#menu').classList.contains('off'))renderMenu()}
 async function cloudPull(){if(!ACC||cloudBusy)return;try{const row=await cloudGet();if(row&&row.data&&row.data.rec&&(+row.data.savedAt||0)>(+S.savedAt||0)+1000){applySave(row.data);padToast('Loaded your newest progress from your account')}else if(!row||(+S.savedAt||0)>(+(row.data&&row.data.savedAt)||0)+1000)cloudSoon()}catch(e){}}
 function acctMsg(m){const el=$('#acctMsg');if(el)el.textContent=m}
-function updAcctBtn(){try{updAdminBtn()}catch(e){}const b=$('#goSave');if(b)b.textContent=ACC?'👤 '+ACC.name:'Account & save'}
+function updAcctBtn(){try{updAdminBtn();if(!amAdmin())admCode=''}catch(e){}const b=$('#goSave');if(b)b.textContent=ACC?'👤 '+ACC.name:'Account & save'}
 function renderAcct(){const el=$('#acct');if(!el)return;
  if(ACC){const t=ACC.cloudAt?new Date(ACC.cloudAt).toLocaleString():'not yet';el.innerHTML=`<p class="note">You're logged in as <b>${esc(ACC.name)}</b>. Your progress saves to your account by itself, so you can log in on any phone or computer and carry on.</p><p class="note">Last saved to your account: ${esc(t)}${cloudErr?' · <span style="color:var(--pink)">couldn\'t reach your account, will try again</span>':''}</p><div class="row" style="justify-content:flex-start;margin-top:8px"><button class="big" id="accNow">Save now</button><button class="big alt" id="accOut">Log out</button></div>`}
  else el.innerHTML=`<p class="note">Make an account to keep your progress safe and play it on any phone or computer. Just a name and a password, no email.</p>
