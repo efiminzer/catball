@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="build" content="20261212160422">
+<meta name="build" content="20261212161031">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball – free cat football game</title>
 <meta name="description" content="Catball: free five-a-side football played by cats. Build your team, design jerseys, train your star cat and play online 1v1 or 2v2 with friends, right in your browser.">
@@ -1424,7 +1424,7 @@ function celUI(t){const sel=$('#sCel'),h=$('#sCelH');if(!sel)return;
 /* play counter (anonymous) + admin panel */
 const DEVK='catball_dev';
 function devId(){let d=localStorage.getItem(DEVK);if(!/^[a-z0-9]{8,24}$/.test(d||'')){d=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,16);try{localStorage.setItem(DEVK,d)}catch(e){}}return d}
-function track(kind,mode){try{if(/^(localhost|127\.|\[::1\])/.test(location.hostname)||location.protocol==='file:')return;
+function track(kind,mode){try{if(/^(localhost|127\.|\[::1\])/.test(location.hostname))return;
  const M=['cpu','room','quick','party','mm2'];fetch(SBU+'/rest/v1/events',{method:'POST',keepalive:true,headers:{apikey:SBK,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({kind,mode:M.includes(mode)?mode:null,dev:devId()})}).catch(()=>{})}catch(e){}}
 const trackMatch=()=>track('match',NET.on?(NET.mode||'room'):'cpu');
 const amAdmin=()=>{try{return !!ACC&&String(ACC.name).toLowerCase()==='my3vilcat'}catch(e){return false}};
@@ -1445,11 +1445,12 @@ async function renderAdmin(){const box=$('#admBox'),msg=$('#admMsg');$('#admGate
  const tile=(n,l,i)=>`<div class="tile"><b>${fN(n)}</b><span>${l}</span>${i?`<i>${i}</i>`:''}</div>`;
  box.innerHTML=`<div class="per" role="group" aria-label="Time period">${ADMP.map(([k,l])=>`<button class="opt" data-per="${k}" aria-pressed="${k===r.period}">${l}</button>`).join('')}</div>
  <div class="lab">Numbers ${inP}</div><div class="tiles">${tile(r.players,'Players','different devices that opened Catball')}${tile(r.visits,'Visits','times the game was opened')}${tile(r.matches,'Matches played','')}${tile(r.newAcc,'New accounts','')}${tile(r.active,'Accounts that played','saved progress '+inP)}${tile(r.accounts,'Accounts in total','')}</div>
- <p class="note">${r.firstEvent?'Player, visit and match counts started on '+new Date(r.firstEvent).toLocaleDateString()+'.':'Player, visit and match counting has just started, so those numbers begin at 0.'}</p>
+ <p class="note">Players, visits and matches have only been counted since 12 December 2026 (first one counted: <b>${r.firstEvent?new Date(r.firstEvent).toLocaleString():'none yet'}</b>), so plays before that aren't in these numbers. The totals below come from saved accounts and include everything they ever played.</p>
+ <div class="lab">All time, from the ${fN(r.accounts)} accounts</div><div class="tiles">${tile(r.tot.w+r.tot.d+r.tot.l,'Matches finished',`${fN(r.tot.w)} won · ${fN(r.tot.d)} drawn · ${fN(r.tot.l)} lost`)}${tile(r.tot.stars,'Star cats',`highest level ${r.tot.lvl}`)}${tile(r.tot.treats,'Fish treats','held right now, all accounts together')}</div>
  <div class="lab">Players per ${r.step}</div><div class="chart" style="grid-template-columns:repeat(${S2.length},1fr)">${S2.map(x=>`<div style="height:${x.p/mx*100}%" title="${new Date(x.t).toLocaleString()}: ${x.p} players, ${x.v} visits, ${x.m} matches, ${x.a} new accounts">${S2.length<=31?`<em>${x.p||''}</em>`:''}</div>`).join('')}</div><div class="cx" style="grid-template-columns:repeat(${S2.length},1fr)">${S2.map((x,i)=>`<span>${i%every?'':tl(x.t)}</span>`).join('')}</div>
  <div class="lab" style="margin-top:14px">Matches by type ${inP}</div><div class="tiles">${Object.keys(r.modes).length?Object.entries(r.modes).sort((a,b)=>b[1]-a[1]).map(([k,v])=>tile(v,MN[k]||k)).join(''):'<p class="note">No matches counted yet.</p>'}</div>
  <div class="lab">Zoomies lap</div><p class="note">${r.claims.length?r.claims.map(c=>`Owned by <b>${esc(c.name||'?')}</b> since ${new Date(c.at).toLocaleDateString()}`).join('<br>'):'Nobody owns it yet.'}</p>
- <div class="lab">All accounts (${r.list.length})</div><div class="tw"><table><thead><tr><th>Account</th><th>Star cat</th><th>Level</th><th>Fish treats</th><th>Record W-D-L</th><th>Mood</th><th>Home items</th><th>Toys</th><th>Joined</th><th>Last saved</th></tr></thead><tbody>${r.list.map(a=>`<tr><td><b>${esc(a.name)}</b></td><td>${esc(a.star||'–')}</td><td>${a.lvl??'–'}</td><td>${fN(a.treats)}</td><td>${a.rec?`${a.rec.w|0}-${a.rec.d|0}-${a.rec.l|0}`:'–'}</td><td>${a.mood==null?'–':a.mood+'%'}</td><td>${a.home|0}</td><td>${a.owned|0}</td><td>${new Date(a.joined).toLocaleDateString()}</td><td>${fD(a.saved)}</td></tr>`).join('')}</tbody></table></div>`;
+ <div class="lab">All accounts (${r.list.length})</div><div class="tw"><table><thead><tr><th>Account</th><th>Star cat</th><th>Level</th><th>Fish treats now</th><th>Matches</th><th>Won-Drawn-Lost</th><th>Mood</th><th>Home items</th><th>Toys</th><th>Joined</th><th>Last saved</th></tr></thead><tbody>${r.list.map(a=>`<tr><td><b>${esc(a.name)}</b></td><td>${esc(a.star||'–')}</td><td>${a.lvl??'–'}</td><td>${fN(a.treats)}</td><td>${a.rec?(a.rec.w|0)+(a.rec.d|0)+(a.rec.l|0):0}</td><td>${a.rec?`${a.rec.w|0}-${a.rec.d|0}-${a.rec.l|0}`:'–'}</td><td>${a.mood==null?'–':a.mood+'%'}</td><td>${a.home|0}</td><td>${a.owned|0}</td><td>${new Date(a.joined).toLocaleDateString()}</td><td>${fD(a.saved)}</td></tr>`).join('')}</tbody></table></div>`;
  box.querySelectorAll('[data-per]').forEach(b=>b.onclick=()=>{admP=b.dataset.per;renderAdmin()})}
 $('#goAdmin').onclick=()=>{show('admin');renderAdmin()};$('#admRef').onclick=renderAdmin;$('#admBack').onclick=()=>show('menu');$('#admGate').onsubmit=e=>{e.preventDefault();const v=$('#admCode').value;if(!v)return;admCode=v;$('#admCode').value='';renderAdmin()};
 /* star cat care: mood, home items, skill-point perks */
