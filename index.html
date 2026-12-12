@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="build" content="20261211160308">
+<meta name="build" content="20261212155428">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Catball – free cat football game</title>
 <meta name="description" content="Catball: free five-a-side football played by cats. Build your team, design jerseys, train your star cat and play online 1v1 or 2v2 with friends, right in your browser.">
@@ -195,6 +195,16 @@ textarea{width:100%;min-height:90px;font:600 13px/1.4 ui-monospace,Menlo,monospa
 @keyframes vsV{0%{opacity:0;transform:scale(4) rotate(-20deg)}70%{opacity:1;transform:scale(.85) rotate(4deg)}100%{opacity:1;transform:scale(1)}}
 @keyframes vsP{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 @media (prefers-reduced-motion:reduce){#vsI.go .vsS,#vsI.go .vsV{animation:none;opacity:1}}
+#admin .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:8px 0 14px}
+#admin .tile{border:2px solid var(--line);border-radius:14px;padding:10px 12px}
+#admin .tile b{display:block;font:400 30px/1.1 Bungee,sans-serif;color:var(--pink)}
+#admin .tile span{font-size:13px;font-weight:800}#admin .tile i{display:block;font-style:normal;font-size:12px;opacity:.7}
+#admin .chart{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;align-items:end;height:140px;margin:8px 0 2px;border-bottom:2px solid var(--line)}
+#admin .chart div{background:#ff5d93;border-radius:5px 5px 0 0;min-height:2px;position:relative}
+#admin .chart div em{position:absolute;top:-17px;left:0;right:0;text-align:center;font:800 11px Nunito,sans-serif;font-style:normal}
+#admin .cx{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;font-size:10px;font-weight:700;text-align:center;opacity:.7}
+#admin .tw{overflow-x:auto}#admin table{border-collapse:collapse;width:100%;font-size:13px;min-width:640px}
+#admin th,#admin td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}#admin th{font-weight:900}
 </style></head><body>
 <div class="wrap">
 <header class="top">
@@ -204,7 +214,7 @@ textarea{width:100%;min-height:90px;font:600 13px/1.4 ui-monospace,Menlo,monospa
 
 <section id="menu">
   <div>
-    <div class="nav"><button class="navb" id="goStar">My star cat</button><button class="navb alt" id="goTrain">Training ground</button><button class="navb alt" id="goShop">Shop</button><button class="navb alt" id="goJer">Jersey designer</button><button class="navb alt" id="goSave">Account &amp; save</button></div>
+    <div class="nav"><button class="navb" id="goStar">My star cat</button><button class="navb alt" id="goTrain">Training ground</button><button class="navb alt" id="goShop">Shop</button><button class="navb alt" id="goJer">Jersey designer</button><button class="navb alt" id="goSave">Account &amp; save</button><button class="navb alt" id="goAdmin" hidden>📊 Admin panel</button></div>
     <h2>Five-a-side football, played by cats</h2>
     <p class="lead">Pick your squad, pick a rival, and chase the toy. Pass, shoot, tackle and sprint your way to the cup.</p>
     <div class="lab">Your team</div><div class="opts" id="pTeam"></div><button class="opt" id="buildBtn">+ Build your own team</button>
@@ -252,6 +262,11 @@ textarea{width:100%;min-height:90px;font:600 13px/1.4 ui-monospace,Menlo,monospa
 <div id="padToast" role="status" hidden></div>
 <div id="vsI" hidden aria-live="polite"><div class="vsS vs0"><div class="vsN"></div><div class="adm" hidden>admin</div></div><div class="vsV">VS</div><div class="vsS vs1"><div class="vsN"></div><div class="adm" hidden>admin</div></div></div>
 <button id="updBar" hidden>A new version of Catball is ready. Tap to update</button>
+<section id="admin" class="scr off">
+  <h2>Admin panel</h2><p class="note">Only you can see this. Counts come from the game's database. Nobody's password or personal details are stored or shown.</p>
+  <div class="row" style="justify-content:flex-start;margin:8px 0"><button class="big" id="admRef">Refresh</button><button class="big alt" id="admBack">Back to menu</button></div>
+  <p class="status" id="admMsg" role="status"></p><div id="admBox"></div>
+</section>
 <section id="saves" class="scr off">
   <h2>Account &amp; save</h2>
   <div id="acct"></div><p class="status" id="acctMsg" role="status"></p>
@@ -377,7 +392,7 @@ function newMatch(){G={P:[...mkTeam(S.team,0),...(NET.on?netTeam():mkTeam(S.opp,
  ctrl=G.P[3];for(const r of NET.R){r.h=mkH();r.ctrl=null;r.rdy=false}NET.histSent=false;document.body.classList.remove('cut','pens');$('#skipBtn').hidden=true;kickoff(0);showOv(null);$('#menu').classList.add('off');$('#game').classList.remove('off');$('#pauseBtn').hidden=false;$('#teamsBtn').hidden=false;$('#fsBtn').hidden=false;
  for(const i of [0,1]){const t=teamMeta(i);$('#n'+i).textContent=t.n;$('#s'+i).style.cssText=`background:${t.kit};border-color:${t.fur}`}
  if(NET.on)netStart();
- updBoard();startCrowd();if(isTouch())setBig(true);$('#xBig').textContent=isTouch()?'Pause':'Exit full screen';askReady(true);vsIntro()}
+ updBoard();startCrowd();if(isTouch())setBig(true);$('#xBig').textContent=isTouch()?'Pause':'Exit full screen';askReady(true);vsIntro();trackMatch()}
 /* VS intro at the start of every match */
 const ADMINS=['my3vilcat'];
 const isAdm=n=>ADMINS.includes(String(n||'').toLowerCase());
@@ -1202,7 +1217,7 @@ function guestStart(d){if(NET.host)return;const src=Array.isArray(d.P)?d.P:[];if
  ctrl=P[3];state='ready';$('#ovNet').classList.remove('on');document.body.classList.remove('cut','pens');$('#skipBtn').hidden=true;showOv(null);
  $('#menu').classList.add('off');$('#game').classList.remove('off');$('#pauseBtn').hidden=false;$('#teamsBtn').hidden=false;$('#fsBtn').hidden=false;
  for(const i of [0,1]){const t=teamMeta(i);$('#n'+i).textContent=t.n;$('#s'+i).style.cssText=`background:${t.kit};border-color:${t.fur}`}
- updBoard();startCrowd();if(isTouch())setBig(true);$('#xBig').textContent=isTouch()?'Pause':'Exit full screen';vsIntro()}
+ updBoard();startCrowd();if(isTouch())setBig(true);$('#xBig').textContent=isTouch()?'Pause':'Exit full screen';vsIntro();trackMatch()}
 function plainHist(h){return (Array.isArray(h)?h:[]).map(f=>({P:Array.from({length:10},(_,j)=>((f.P&&f.P[j])||[0,0,0,0,0]).map(v=>+v||0)),b:(f.b||[0,0,0,0,0]).map(v=>+v||0)}))}
 function plainPk(m,mp){const K=m.k;return Object.assign({},m,{order:[[],[]],k:K?Object.assign({},K,{taker:mp(K.taker),keeper:mp(K.keeper),cpu:null}):null})}
 function mirHist(h){return (Array.isArray(h)?h:[]).map(f=>({P:Array.from({length:10},(_,j)=>{const a=(f.P&&f.P[(j+5)%10])||[0,0,0,0,0];return [W-a[0],a[1],Math.PI-a[2],-a[3],a[4]]}),b:[W-f.b[0],f.b[1],-f.b[2],f.b[3],-f.b[4]]}))}
@@ -1372,7 +1387,7 @@ function updTreats(){$('#treats').innerHTML=`<svg width="20" height="14" viewBox
 function gain(stat,q){return stat>=99?0:stat<70?q:stat<90?Math.max(1,q-1):(q>=2?1:0)}
 function tickEnergy(){const t=S.star;if(!t)return;const now=Date.now(),eS=t.home&&t.home.bed?15000:30000,g=Math.floor((now-t.eTime)/eS);if(g>0){t.energy=Math.min(100,t.energy+g);t.eTime+=g*eS;if(t.energy>=100)t.eTime=now;save()}}
 function addXp(n){const t=S.star,old=t.lvl;if(t.home&&t.home.shelf)n=Math.round(n*1.2);t.xp+=n;t.lvl=1+Math.floor(t.xp/100);if(t.lvl>old){t.pts+=t.lvl-old;return ` Level up! You're level ${t.lvl}: +${t.lvl-old} skill point.`}return ''}
-function show(id){for(const x of ['menu','builder','star','train','saves','shop','jersey'])$('#'+x).classList.toggle('off',x!==id);scrollTo(0,0);if(id==='menu')renderMenu()}
+function show(id){for(const x of ['menu','builder','star','train','saves','shop','jersey','admin'])$('#'+x).classList.toggle('off',x!==id);scrollTo(0,0);if(id==='menu')renderMenu()}
 /* training mini-game */
 let TG=null;
 function miniGame(title,sub,cb){TG={pos:0,dir:1,cb,done:false};$('#tgT').textContent=title;$('#tgS').textContent=sub;$('#tgR').textContent='';$('#tgGo').textContent='Go!';$('#ovTrain').classList.add('on');$('#tgGo').focus()}
@@ -1403,6 +1418,30 @@ function celUI(t){const sel=$('#sCel'),h=$('#sCelH');if(!sel)return;
   if(old==='zoomies'&&Date.now()-celArm>6000){celArm=Date.now();sel.value='zoomies';hint('If you switch, you give up Zoomies lap and someone else can take it. Pick again within 6 seconds to switch.');return}
   t.cel=v;save();hint();
   if(old==='zoomies'&&ACC){try{const at=await tok();await fetch(SBU+'/rest/v1/claims?item=eq.cel:zoomies',{method:'DELETE',headers:{apikey:SBK,Authorization:'Bearer '+at}});zOwn={st:'free',name:''};redraw();hint(`You gave up Zoomies lap. ${t.name} now does the ${v?celName(v):'random celebrations'}.`)}catch(e){}}}}
+
+/* play counter (anonymous) + admin panel */
+const DEVK='catball_dev';
+function devId(){let d=localStorage.getItem(DEVK);if(!/^[a-z0-9]{8,24}$/.test(d||'')){d=(Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2)).slice(0,16);try{localStorage.setItem(DEVK,d)}catch(e){}}return d}
+function track(kind,mode){try{if(/^(localhost|127\.|\[::1\])/.test(location.hostname)||location.protocol==='file:')return;
+ const M=['cpu','room','quick','party','mm2'];fetch(SBU+'/rest/v1/events',{method:'POST',keepalive:true,headers:{apikey:SBK,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({kind,mode:M.includes(mode)?mode:null,dev:devId()})}).catch(()=>{})}catch(e){}}
+const trackMatch=()=>track('match',NET.on?(NET.mode||'room'):'cpu');
+const amAdmin=()=>{try{return !!ACC&&String(ACC.name).toLowerCase()==='my3vilcat'}catch(e){return false}};
+function updAdminBtn(){const b=$('#goAdmin');if(b)b.hidden=!amAdmin()}
+const fN=n=>(+n||0).toLocaleString();
+const fD=d=>{if(!d)return '–';const t=new Date(d),m=(Date.now()-t)/60000;return m<1?'just now':m<60?Math.round(m)+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
+async function renderAdmin(){const box=$('#admBox'),msg=$('#admMsg');if(!amAdmin()){box.innerHTML='';msg.textContent='Log in as My3vilCat to see this.';return}
+ msg.textContent='Loading…';let r;try{const at=await tok();const q=await fetch(SBU+'/rest/v1/rpc/admin_stats',{method:'POST',headers:{apikey:SBK,Authorization:'Bearer '+at,'Content-Type':'application/json'},body:'{}'});if(!q.ok)throw {st:q.status};r=await q.json()}catch(e){msg.textContent=e&&e.st===403?'This account is not an admin.':"Couldn't load the numbers. Try Refresh.";return}
+ msg.textContent='Updated '+new Date().toLocaleTimeString();
+ const MN={cpu:'vs computer',room:'online with a code',quick:'online quick match',party:'2v2 party',mm2:'2v2 quick match','?':'other'};
+ const mx=Math.max(1,...r.daily.map(x=>x.p));
+ const tile=(n,l,i)=>`<div class="tile"><b>${fN(n)}</b><span>${l}</span>${i?`<i>${i}</i>`:''}</div>`;
+ box.innerHTML=`<div class="lab">Players (different devices that opened Catball)</div><div class="tiles">${tile(r.players.today,'Today')}${tile(r.players.week,'Last 7 days')}${tile(r.players.all,'All time',r.firstEvent?'counting since '+new Date(r.firstEvent).toLocaleDateString():'counting starts now')}</div>
+ <div class="lab">Activity</div><div class="tiles">${tile(r.visits.today,'Visits today',fN(r.visits.week)+' this week · '+fN(r.visits.all)+' all time')}${tile(r.matches.today,'Matches today',fN(r.matches.week)+' this week · '+fN(r.matches.all)+' all time')}${tile(r.accounts,'Accounts',`${r.acc1} saved today · ${r.acc7} this week · ${r.newAcc7} new this week`)}</div>
+ <div class="lab">Players per day (last 14 days)</div><div class="chart">${r.daily.map(x=>`<div style="height:${x.p/mx*100}%" title="${x.d}: ${x.p} players, ${x.v} visits, ${x.m} matches"><em>${x.p||''}</em></div>`).join('')}</div><div class="cx">${r.daily.map(x=>`<span>${new Date(x.d).getDate()}</span>`).join('')}</div>
+ <div class="lab" style="margin-top:14px">Matches by type (all time)</div><div class="tiles">${Object.keys(r.modes).length?Object.entries(r.modes).sort((a,b)=>b[1]-a[1]).map(([k,v])=>tile(v,MN[k]||k)).join(''):'<p class="note">No matches counted yet.</p>'}</div>
+ <div class="lab">Zoomies lap</div><p class="note">${r.claims.length?r.claims.map(c=>`Owned by <b>${esc(c.name||'?')}</b> since ${new Date(c.at).toLocaleDateString()}`).join('<br>'):'Nobody owns it yet.'}</p>
+ <div class="lab">Accounts (${r.list.length})</div><div class="tw"><table><thead><tr><th>Account</th><th>Star cat</th><th>Level</th><th>Fish treats</th><th>Record W-D-L</th><th>Mood</th><th>Home items</th><th>Toys</th><th>Joined</th><th>Last saved</th></tr></thead><tbody>${r.list.map(a=>`<tr><td><b>${esc(a.name)}</b></td><td>${esc(a.star||'–')}</td><td>${a.lvl??'–'}</td><td>${fN(a.treats)}</td><td>${a.rec?`${a.rec.w|0}-${a.rec.d|0}-${a.rec.l|0}`:'–'}</td><td>${a.mood==null?'–':a.mood+'%'}</td><td>${a.home|0}</td><td>${a.owned|0}</td><td>${new Date(a.joined).toLocaleDateString()}</td><td>${fD(a.saved)}</td></tr>`).join('')}</tbody></table></div>`}
+$('#goAdmin').onclick=()=>{show('admin');renderAdmin()};$('#admRef').onclick=renderAdmin;$('#admBack').onclick=()=>show('menu');
 /* star cat care: mood, home items, skill-point perks */
 const HOME=[{k:'bed',n:'Comfy bed',c:80,d:'Energy refills twice as fast, catnaps every 10 min'},{k:'post',n:'Scratching post',c:60,d:'Mood drops half as fast'},{k:'mouse',n:'Toy mouse',c:40,d:'Playtime gives double XP'},{k:'shelf',n:'Trophy shelf',c:120,d:'+20% XP from everything'}];
 const PERKS=[{k:'sta',n:'Endurance',max:3,c:2,d:l=>`sprint is ${l*15}% less tiring`},{k:'cd',n:'Quick special',max:3,c:2,d:l=>`special move ready ${l*12}% sooner`},{k:'shot',n:'Power shot',max:3,c:2,d:l=>`shot bar fills ${l*10}% faster`},{k:'heart',n:'Big heart',max:1,c:3,d:()=>'mood never drops below 50'}];
@@ -1523,7 +1562,7 @@ async function cloudNow(){clearTimeout(cloudT);if(!ACC)return;if(cloudBusy){clou
 function applySave(d){for(const k of Object.keys(S))delete S[k];Object.assign(S,mkS(d));applyBoosts();try{localStorage.setItem('whiskercup',JSON.stringify(S))}catch(e){}updTreats();updMute();renderLocker();if(!$('#menu').classList.contains('off'))renderMenu()}
 async function cloudPull(){if(!ACC||cloudBusy)return;try{const row=await cloudGet();if(row&&row.data&&row.data.rec&&(+row.data.savedAt||0)>(+S.savedAt||0)+1000){applySave(row.data);padToast('Loaded your newest progress from your account')}else if(!row||(+S.savedAt||0)>(+(row.data&&row.data.savedAt)||0)+1000)cloudSoon()}catch(e){}}
 function acctMsg(m){const el=$('#acctMsg');if(el)el.textContent=m}
-function updAcctBtn(){const b=$('#goSave');if(b)b.textContent=ACC?'👤 '+ACC.name:'Account & save'}
+function updAcctBtn(){try{updAdminBtn()}catch(e){}const b=$('#goSave');if(b)b.textContent=ACC?'👤 '+ACC.name:'Account & save'}
 function renderAcct(){const el=$('#acct');if(!el)return;
  if(ACC){const t=ACC.cloudAt?new Date(ACC.cloudAt).toLocaleString():'not yet';el.innerHTML=`<p class="note">You're logged in as <b>${esc(ACC.name)}</b>. Your progress saves to your account by itself, so you can log in on any phone or computer and carry on.</p><p class="note">Last saved to your account: ${esc(t)}${cloudErr?' · <span style="color:var(--pink)">couldn\'t reach your account, will try again</span>':''}</p><div class="row" style="justify-content:flex-start;margin-top:8px"><button class="big" id="accNow">Save now</button><button class="big alt" id="accOut">Log out</button></div>`}
  else el.innerHTML=`<p class="note">Make an account to keep your progress safe and play it on any phone or computer. Just a name and a password, no email.</p>
@@ -1552,7 +1591,7 @@ setTimeout(()=>{if(S.star&&S.star.cel==='zoomies')zoomOwner().then(z=>{if(z.st!=
 $('#goStar').onclick=()=>{sd=null;show('star');renderStar()};$('#goTrain').onclick=()=>{show('train');renderTrain()};$('#goSave').onclick=()=>{show('saves');renderSaves();renderAcct();acctMsg('')};$('#goShop').onclick=()=>{shopSure=null;shopTab='balls';show('shop');renderShop()};$('#goJer').onclick=()=>{show('jersey');renderJersey()};
 setInterval(()=>{if(S.star&&!$('#star').classList.contains('off')&&!sd&&!TG&&!document.activeElement.matches('input,select')){const e=S.star.energy,m=S.star.mood,msg=$('#sMsg')&&$('#sMsg').textContent;tickEnergy();tickMood();renderStar();if(msg&&$('#sMsg'))$('#sMsg').textContent=msg}},5000);
 
-applyBoosts();updTreats();updMute();renderMenu();renderLocker();requestAnimationFrame(loop);
+applyBoosts();updTreats();updMute();renderMenu();renderLocker();requestAnimationFrame(loop);updAdminBtn();track('visit');
 }
 </script>
 </body></html>
